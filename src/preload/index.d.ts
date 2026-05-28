@@ -30,6 +30,7 @@ interface InstallStatus {
   configured: boolean;
   hasApiKey: boolean;
   verified: boolean;
+  activeProfile?: string;
 }
 
 interface InstallProgress {
@@ -38,6 +39,27 @@ interface InstallProgress {
   title: string;
   detail: string;
   log: string;
+}
+
+/**
+ * Shape of a credential-pool entry as the upstream engine expects
+ * (issue #367). Old entries written by the renderer with just
+ * `{key, label}` are still readable via the optional `key` field.
+ * New entries written from the UI use the canonical shape.
+ */
+interface CredentialPoolEntry {
+  id?: string;
+  label?: string;
+  auth_type?: "api_key" | "oauth_device_code" | string;
+  priority?: number;
+  source?: string;
+  access_token?: string;
+  refresh_token?: string;
+  api_key?: string;
+  base_url?: string;
+  request_count?: number;
+  /** Legacy field for backward compat with old auth.json shapes. */
+  key?: string;
 }
 
 interface KanbanTask {
@@ -129,6 +151,14 @@ interface HermesAPI {
   checkInstall: () => Promise<InstallStatus>;
   verifyInstall: () => Promise<boolean>;
   startInstall: () => Promise<{ success: boolean; error?: string }>;
+  inspectInstallTarget: () => Promise<{
+    hermesHome: string;
+    repoPath: string;
+    state: "fresh" | "update" | "replace";
+  }>;
+  validateHermesHome: (dir: string) => Promise<boolean>;
+  adoptHermesHome: (dir: string) => Promise<boolean>;
+  quitApp: () => Promise<void>;
   onInstallProgress: (
     callback: (progress: InstallProgress) => void,
   ) => () => void;
@@ -142,6 +172,14 @@ interface HermesAPI {
   // OpenClaw migration
   checkOpenClaw: () => Promise<{ found: boolean; path: string | null }>;
   runClawMigrate: () => Promise<{ success: boolean; error?: string }>;
+
+  // OAuth provider sign-in
+  oauthLogin: (
+    provider: string,
+    profile?: string,
+  ) => Promise<{ success: boolean; error?: string }>;
+  cancelOAuthLogin: () => Promise<boolean>;
+  onOAuthLoginProgress: (callback: (chunk: string) => void) => () => void;
 
   getLocale: () => Promise<AppLocale>;
   setLocale: (locale: AppLocale) => Promise<AppLocale>;
@@ -169,6 +207,7 @@ interface HermesAPI {
     mode: "local" | "remote" | "ssh";
     remoteUrl: string;
     hasApiKey: boolean;
+    apiKeyLength: number;
     ssh: {
       host: string;
       port: number;
@@ -210,8 +249,26 @@ interface HermesAPI {
     resumeSessionId?: string,
     history?: Array<{ role: string; content: string }>,
     attachments?: Attachment[],
+    contextFolder?: string,
   ) => Promise<{ response: string; sessionId?: string }>;
   abortChat: () => Promise<void>;
+  getApiServerKeyStatus: (profile?: string) => Promise<{ hasKey: boolean }>;
+  generateApiServerKey: (profile?: string) => Promise<{ key: string }>;
+  copyToClipboard: (text: string) => Promise<void>;
+  onContextMenuCopyChat: (
+    callback: (format: "text" | "markdown") => void,
+  ) => () => void;
+  onContextMenuSelectBubble: (
+    callback: (point: { x: number; y: number }) => void,
+  ) => () => void;
+  readMediaFile: (filePath: string) => Promise<string | null>;
+  saveMediaFile: (src: string, name: string) => Promise<boolean>;
+  mediaFileExists: (filePath: string) => Promise<boolean>;
+  showMediaMenu: (
+    src: string,
+    name: string,
+    labels: { open: string; saveAs: string },
+  ) => void;
   getPathForFile: (file: File) => string;
   stageAttachment: (
     sessionId: string,
@@ -219,7 +276,20 @@ interface HermesAPI {
     base64Bytes: string,
   ) => Promise<string>;
   clearStagedAttachments: (sessionId: string) => Promise<void>;
+  discoverProviderModels: (
+    provider: string,
+    baseUrl?: string,
+    apiKey?: string,
+    profile?: string,
+  ) => Promise<{
+    models: string[];
+    status: "ok" | "no-key" | "unsupported" | "unknown-host";
+    cached: boolean;
+    /** Subset of `models` flagged as free (Nous Portal today). #367. */
+    freeModels?: string[];
+  }>;
   onChatChunk: (callback: (chunk: string) => void) => () => void;
+  onChatReasoningChunk: (callback: (chunk: string) => void) => () => void;
   onChatDone: (callback: (sessionId?: string) => void) => () => void;
   onChatToolProgress: (callback: (tool: string) => void) => () => void;
   onChatUsage: (
@@ -264,13 +334,47 @@ interface HermesAPI {
     }>
   >;
   getSessionMessages: (sessionId: string) => Promise<
-    Array<{
-      id: number;
-      role: "user" | "assistant";
-      content: string;
-      timestamp: number;
-      attachments?: Attachment[];
-    }>
+    Array<
+      | {
+          kind: "user";
+          id: number;
+          content: string;
+          timestamp: number;
+          attachments?: Attachment[];
+        }
+      | {
+          kind: "assistant";
+          id: number;
+          content: string;
+          timestamp: number;
+          attachments?: Attachment[];
+        }
+      | {
+          kind: "reasoning";
+          id: number;
+          assistantId: number;
+          text: string;
+          timestamp: number;
+        }
+      | {
+          kind: "tool_call";
+          id: number;
+          assistantId: number;
+          callId: string;
+          name: string;
+          args: string;
+          timestamp: number;
+        }
+      | {
+          kind: "tool_result";
+          id: number;
+          callId: string;
+          name: string;
+          content: string;
+          timestamp: number;
+          attachments?: Attachment[];
+        }
+    >
   >;
 
   // Profiles
@@ -444,14 +548,22 @@ interface HermesAPI {
     }>
   >;
 
-  // Credential Pool
-  getCredentialPool: () => Promise<
-    Record<string, Array<{ key: string; label: string }>>
-  >;
+  // Credential Pool (profile-aware) — entries follow the upstream
+  // engine schema (issue #367). See `CredentialPoolEntry` below.
+  getCredentialPool: (
+    profile?: string,
+  ) => Promise<Record<string, Array<CredentialPoolEntry>>>;
   setCredentialPool: (
     provider: string,
-    entries: Array<{ key: string; label: string }>,
+    entries: Array<CredentialPoolEntry>,
+    profile?: string,
   ) => Promise<boolean>;
+  addCredentialPoolEntry: (
+    provider: string,
+    apiKey: string,
+    label: string,
+    profile?: string,
+  ) => Promise<Array<CredentialPoolEntry>>;
 
   // Models
   listModels: (profile?: string) => Promise<
@@ -612,7 +724,12 @@ interface HermesAPI {
   kanbanListBoards: (
     includeArchived?: boolean,
     profile?: string,
-  ) => Promise<{ success: boolean; data?: KanbanBoard[]; error?: string }>;
+  ) => Promise<{
+    success: boolean;
+    data?: KanbanBoard[];
+    error?: string;
+    unsupportedMode?: boolean;
+  }>;
   kanbanCurrentBoard: (
     profile?: string,
   ) => Promise<{ success: boolean; data?: string; error?: string }>;
@@ -688,6 +805,11 @@ interface HermesAPI {
     dryRun?: boolean,
     profile?: string,
   ) => Promise<{ success: boolean; data?: unknown; error?: string }>;
+  kanbanListClaw3dHqTasks: () => Promise<{
+    success: boolean;
+    data?: KanbanTask[];
+    error?: string;
+  }>;
 
   // Shell
   openExternal: (url: string) => Promise<void>;

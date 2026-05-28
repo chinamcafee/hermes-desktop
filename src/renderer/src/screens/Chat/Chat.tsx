@@ -11,7 +11,14 @@ import { useModelConfig } from "./hooks/useModelConfig";
 import { useFastMode } from "./hooks/useFastMode";
 import { useLocalCommands } from "./hooks/useLocalCommands";
 import { useI18n } from "../../components/useI18n";
+import { buildChatTranscript } from "./transcriptUtils";
+import type { Attachment } from "../../../../shared/attachments";
 import type { ChatMessage, UsageState } from "./types";
+
+interface QueuedMessage {
+  text: string;
+  attachments: Attachment[];
+}
 
 export type { ChatMessage } from "./types";
 
@@ -39,8 +46,13 @@ function Chat({
   const [usage, setUsage] = useState<UsageState | null>(null);
   const [dragActive, setDragActive] = useState(false);
   const [remoteMode, setRemoteMode] = useState(false);
+  // Working folder bound to this conversation (issue #27). Per-conversation,
+  // held in memory; reset on session switch / new chat below.
+  const [contextFolder, setContextFolder] = useState<string | null>(null);
   const dragCounter = useRef(0);
   const chatInputRef = useRef<ChatInputHandle>(null);
+  const queueRef = useRef<QueuedMessage[]>([]);
+  const [queuedCount, setQueuedCount] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -74,10 +86,23 @@ function Chat({
   // remount would discard unrelated local state (model picker, etc.).
   useEffect(() => {
     if (messages.length === 0) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setHermesSessionId(null);
+      setContextFolder(null);
+      queueRef.current = [];
+      setQueuedCount(0);
     }
   }, [messages]);
+
+  // When the parent swaps to a different session, sync local state to it:
+  // the gateway session id (a stale one resumes/deletes the WRONG session —
+  // issue #276) and the per-conversation context folder (issue #27). Chat is
+  // not remounted on session switch, so this must be done explicitly.
+  useEffect(() => {
+    setHermesSessionId(sessionId);
+    setContextFolder(null);
+    queueRef.current = [];
+    setQueuedCount(0);
+  }, [sessionId]);
 
   // Cmd/Ctrl+N → new chat
   useEffect(() => {
@@ -90,6 +115,34 @@ function Chat({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [onNewChat]);
+
+  // "Copy entire chat" context-menu items (issue #298) — serialise the whole
+  // conversation in the requested format and copy it. A ref keeps the latest
+  // messages without re-registering the IPC listener on every chunk.
+  const messagesRef = useRef(messages);
+  useEffect(() => {
+    messagesRef.current = messages;
+  });
+  useEffect(() => {
+    return window.hermesAPI.onContextMenuCopyChat((format) => {
+      const msgs = messagesRef.current;
+      if (msgs.length === 0) return;
+      void window.hermesAPI.copyToClipboard(buildChatTranscript(msgs, format));
+    });
+  }, []);
+
+  // "Select All" on a message (issue #298): the native selectAll role would
+  // select the entire window, so scope it to the .chat-bubble under the
+  // cursor — the user can then Copy that message.
+  useEffect(() => {
+    return window.hermesAPI.onContextMenuSelectBubble(({ x, y }) => {
+      const bubble = document.elementFromPoint(x, y)?.closest(".chat-bubble");
+      if (!bubble) return;
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.selectAllChildren(bubble);
+    });
+  }, []);
 
   const addAgentMessage = useCallback(
     (content: string) => {
@@ -106,11 +159,19 @@ function Chat({
       window.hermesAPI.abortChat();
       setIsLoading(false);
     }
+    const idToDelete = hermesSessionId ?? sessionId;
+    if (idToDelete) {
+      void window.hermesAPI.deleteSession(idToDelete);
+      void window.hermesAPI.clearStagedAttachments(idToDelete);
+    }
     setMessages([]);
     setHermesSessionId(null);
+    setContextFolder(null);
     setUsage(null);
     setToolProgress(null);
-  }, [isLoading, setMessages]);
+    queueRef.current = [];
+    setQueuedCount(0);
+  }, [isLoading, hermesSessionId, sessionId, setMessages]);
 
   const localCommands = useLocalCommands({
     profile,
@@ -131,10 +192,53 @@ function Chat({
     onSessionStarted,
     chatInputRef,
     localCommands,
+    contextFolder,
   });
+
+  // Stable ref to handleSend so the drain effect doesn't re-trigger on
+  // identity changes (regression #5 from PR #315).
+  const handleSendRef = useRef(actions.handleSend);
+  useEffect(() => {
+    handleSendRef.current = actions.handleSend;
+  });
+
+  // Drain queued messages one at a time when the agent finishes.
+  useEffect(() => {
+    if (isLoading) return;
+    const next = queueRef.current.shift();
+    if (!next) return;
+    setQueuedCount(queueRef.current.length);
+    handleSendRef.current(next.text, next.attachments, true).catch(() => {
+      // Put the message back at the front so it isn't silently lost if
+      // the send fails (e.g. IPC error before onChatError fires).
+      queueRef.current.unshift(next);
+      setQueuedCount(queueRef.current.length);
+    });
+  }, [isLoading]);
+
+  const handleSubmitOrQueue = useCallback(
+    (text: string, attachments: Attachment[]) => {
+      if (isLoading) {
+        queueRef.current.push({ text, attachments });
+        setQueuedCount(queueRef.current.length);
+        return;
+      }
+      void handleSendRef.current(text, attachments);
+    },
+    [isLoading],
+  );
 
   const handleSuggestion = useCallback((text: string) => {
     chatInputRef.current?.setText(text);
+  }, []);
+
+  const handlePickFolder = useCallback(async () => {
+    const path = await window.hermesAPI.selectFolder();
+    if (path) setContextFolder(path);
+  }, []);
+
+  const handleClearFolder = useCallback(() => {
+    setContextFolder(null);
   }, []);
 
   // Drag-and-drop: filter for dragenter events carrying files (suppresses
@@ -199,6 +303,10 @@ function Chat({
         usage={usage}
         fastMode={fastMode}
         hasMessages={messages.length > 0}
+        contextFolder={contextFolder}
+        showContextFolder={!remoteMode}
+        onPickFolder={handlePickFolder}
+        onClearFolder={handleClearFolder}
         onToggleFast={toggleFastMode}
         onNewChat={onNewChat}
         onClear={handleClear}
@@ -219,6 +327,11 @@ function Chat({
         <div ref={bottomRef} />
       </div>
 
+      {queuedCount > 0 && (
+        <div className="chat-queue-indicator">
+          {t("chat.queued", { count: queuedCount })}
+        </div>
+      )}
       <div className="chat-input-area">
         <ChatInput
           ref={chatInputRef}
@@ -226,7 +339,7 @@ function Chat({
           hasSession={!!hermesSessionId}
           sessionId={hermesSessionId}
           remoteMode={remoteMode}
-          onSubmit={actions.handleSend}
+          onSubmit={handleSubmitOrQueue}
           onQuickAsk={actions.handleQuickAsk}
           onAbort={actions.handleAbort}
         />
@@ -242,7 +355,9 @@ function Chat({
       </div>
       {dragActive && (
         <div className="chat-drop-overlay" aria-hidden>
-          <div className="chat-drop-overlay-inner">{t("chat.dropToAttach")}</div>
+          <div className="chat-drop-overlay-inner">
+            {t("chat.dropToAttach")}
+          </div>
         </div>
       )}
     </div>

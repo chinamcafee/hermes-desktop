@@ -128,7 +128,9 @@ vi.mock("better-sqlite3", () => {
       throw new Error(`Unhandled fake run SQL: ${this.sql}`);
     }
 
-    all(...args: unknown[]): SessionRow[] | Array<{ id: string; message_count: number }> {
+    all(
+      ...args: unknown[]
+    ): SessionRow[] | Array<{ id: string; message_count: number }> {
       if (this.sql.includes("FROM sessions s")) {
         const threshold = Number(args[0] ?? 0);
         return Array.from(this.store.sessions.values())
@@ -406,16 +408,46 @@ describe("syncSessionCache", () => {
     const future = now + 600;
 
     seedDb([
-      { id: "old-a", started_at: oldA, message_count: 5, firstUserMessage: "a" },
-      { id: "old-b", started_at: oldB, message_count: 10, firstUserMessage: "b" },
-      { id: "new-c", started_at: future, message_count: 1, firstUserMessage: "c" },
+      {
+        id: "old-a",
+        started_at: oldA,
+        message_count: 5,
+        firstUserMessage: "a",
+      },
+      {
+        id: "old-b",
+        started_at: oldB,
+        message_count: 10,
+        firstUserMessage: "b",
+      },
+      {
+        id: "new-c",
+        started_at: future,
+        message_count: 1,
+        firstUserMessage: "c",
+      },
     ]);
     syncSessionCache();
 
     seedDb([
-      { id: "old-a", started_at: oldA, message_count: 50, firstUserMessage: "a" },
-      { id: "old-b", started_at: oldB, message_count: 25, firstUserMessage: "b" },
-      { id: "new-c", started_at: future, message_count: 7, firstUserMessage: "c" },
+      {
+        id: "old-a",
+        started_at: oldA,
+        message_count: 50,
+        firstUserMessage: "a",
+      },
+      {
+        id: "old-b",
+        started_at: oldB,
+        message_count: 25,
+        firstUserMessage: "b",
+      },
+      {
+        id: "new-c",
+        started_at: future,
+        message_count: 7,
+        firstUserMessage: "c",
+      },
     ]);
     const result = syncSessionCache();
 
@@ -423,6 +455,40 @@ describe("syncSessionCache", () => {
     expect(byId.get("old-a")?.messageCount).toBe(50);
     expect(byId.get("old-b")?.messageCount).toBe(25);
     expect(byId.get("new-c")?.messageCount).toBe(7);
+  });
+
+  it("updates title and model on existing sessions when DB values change", () => {
+    const future = Math.floor(Date.now() / 1000) + 600;
+    seedDb([
+      {
+        id: "s1",
+        started_at: future,
+        message_count: 2,
+        model: "gpt-4o",
+        title: "Old title",
+        firstUserMessage: "hi",
+      },
+    ]);
+    const first = syncSessionCache();
+    expect(first[0].title).toBe("Old title");
+    expect(first[0].model).toBe("gpt-4o");
+
+    seedDb([
+      {
+        id: "s1",
+        started_at: future,
+        message_count: 5,
+        model: "claude-sonnet-4-20250514",
+        title: "Updated title",
+        firstUserMessage: "hi",
+      },
+    ]);
+    const second = syncSessionCache();
+
+    expect(second).toHaveLength(1);
+    expect(second[0].title).toBe("Updated title");
+    expect(second[0].model).toBe("claude-sonnet-4-20250514");
+    expect(second[0].messageCount).toBe(5);
   });
 
   it("handles a large existing cache without quadratic blowup (issue #16)", () => {

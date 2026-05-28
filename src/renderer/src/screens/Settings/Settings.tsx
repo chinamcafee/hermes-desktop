@@ -3,7 +3,18 @@ import { useTheme } from "../../components/ThemeProvider";
 import { THEME_OPTIONS } from "../../constants";
 import { useI18n } from "../../components/useI18n";
 import { APP_LOCALES, type AppLocale } from "../../../../shared/i18n";
-import { Check, ChevronDown, Download, Upload, FileText, Send } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  Download,
+  Upload,
+  FileText,
+  Send,
+} from "lucide-react";
+import {
+  getAnalyticsConsent,
+  setAnalyticsConsent,
+} from "../../utils/analytics";
 
 const TELEGRAM_COMMUNITY_URL = "https://t.me/hermes_agent_desktop";
 
@@ -12,11 +23,22 @@ const LANGUAGE_NATIVE_NAMES: Record<AppLocale, string> = {
   es: "Español",
   id: "Bahasa Indonesia",
   ja: "日本語",
-  "pt-BR": "Português",
-  "zh-CN": "中文",
+  "pt-BR": "Português (BR)",
+  "pt-PT": "Português (PT)",
+  "zh-CN": "简体中文",
+  "zh-TW": "繁體中文（台灣）",
 };
 
-const REMOTE_API_KEY_MASK = "********";
+// Build a mask string the same width as the stored API key so the
+// "saved" state of the input looks like a key, not a constant blob.
+// Length is exposed by the main process via PublicConnectionConfig.
+// 0 falls back to 8 dots so the user gets a visible "set" indicator
+// even if main didn't report a length yet. Capped to keep absurdly
+// long keys from blowing up the field.
+function makeApiKeyMask(length: number): string {
+  const n = Math.min(Math.max(length, 8), 128);
+  return "*".repeat(n);
+}
 
 // Read cached values from localStorage for instant display
 function getCachedVersion(): string | null {
@@ -85,12 +107,14 @@ function Settings({ profile }: { profile?: string }): React.JSX.Element {
   // Connection mode
   const [connMode, setConnMode] = useState<"local" | "remote" | "ssh">("local");
   const [connRemoteUrl, setConnRemoteUrl] = useState("");
-  const [connSavedRemoteUrl, setConnSavedRemoteUrl] = useState("");
   const [connApiKey, setConnApiKey] = useState("");
+  const [connApiKeyMask, setConnApiKeyMask] = useState("");
   const [connHasApiKey, setConnHasApiKey] = useState(false);
   const [connTesting, setConnTesting] = useState(false);
   const [connStatus, setConnStatus] = useState<string | null>(null);
   const connLoaded = useRef(false);
+  const [apiServerKeyMissing, setApiServerKeyMissing] = useState(false);
+  const [generatingKey, setGeneratingKey] = useState(false);
 
   // SSH connection state
   const [sshHost, setSshHost] = useState("");
@@ -120,13 +144,19 @@ function Settings({ profile }: { profile?: string }): React.JSX.Element {
   const [dumpOutput, setDumpOutput] = useState<string | null>(null);
   const [dumpRunning, setDumpRunning] = useState(false);
 
+  // Analytics consent
+  const [analyticsEnabled, setAnalyticsEnabled] = useState(() =>
+    getAnalyticsConsent(),
+  );
+
   const loadConfig = useCallback(async (): Promise<void> => {
     // Load fast config first (cached in main process)
-    const [home, aVersion, conn, runtime] = await Promise.all([
+    const [home, aVersion, conn, runtime, keyStatus] = await Promise.all([
       window.hermesAPI.getHermesHome(profile),
       window.hermesAPI.getAppVersion(),
       window.hermesAPI.getConnectionConfig(),
       window.hermesAPI.getHermesRuntimeInfo(),
+      window.hermesAPI.getApiServerKeyStatus(profile),
     ]);
     setHermesHome(home);
     setAppVersion(aVersion);
@@ -134,14 +164,16 @@ function Settings({ profile }: { profile?: string }): React.JSX.Element {
     setLocalAgentPath(runtime.configuredPath || "");
     setConnMode(conn.mode);
     setConnRemoteUrl(conn.remoteUrl);
-    setConnSavedRemoteUrl(conn.remoteUrl);
     setConnHasApiKey(conn.hasApiKey);
-    setConnApiKey(conn.hasApiKey ? REMOTE_API_KEY_MASK : "");
+    const mask = conn.hasApiKey ? makeApiKeyMask(conn.apiKeyLength) : "";
+    setConnApiKeyMask(mask);
+    setConnApiKey(mask);
     setSshHost(conn.ssh?.host || "");
     setSshPort(conn.ssh?.port ? String(conn.ssh.port) : "");
     setSshUser(conn.ssh?.username || "");
     setSshKeyPath(conn.ssh?.keyPath || "");
     setSshRemotePort(conn.ssh?.remotePort ? String(conn.ssh.remotePort) : "");
+    setApiServerKeyMissing(!keyStatus.hasKey);
     connLoaded.current = true;
 
     // Load network settings from config.yaml
@@ -217,8 +249,14 @@ function Settings({ profile }: { profile?: string }): React.JSX.Element {
   }
 
   function getConnectionApiKeyForSave(): string | undefined {
-    if (connHasApiKey && connApiKey === REMOTE_API_KEY_MASK) {
-      return connRemoteUrl === connSavedRemoteUrl ? undefined : "";
+    // Mask sentinel in the field means "the secret is still server-side
+    // and the user hasn't touched it" — always preserve the stored key.
+    // The old code wiped the key whenever the URL changed, so a one-
+    // character URL edit (fix typo, add /v1) silently dropped the saved
+    // credential. To clear the key, the user must explicitly erase the
+    // field.
+    if (connHasApiKey && connApiKey === connApiKeyMask) {
+      return undefined;
     }
     return connApiKey.trim();
   }
@@ -240,11 +278,16 @@ function Settings({ profile }: { profile?: string }): React.JSX.Element {
         connRemoteUrl,
         apiKey,
       );
-      setConnSavedRemoteUrl(connRemoteUrl);
       if (apiKey !== undefined) {
         const hasApiKey = apiKey.length > 0;
         setConnHasApiKey(hasApiKey);
-        if (hasApiKey) setConnApiKey(REMOTE_API_KEY_MASK);
+        if (hasApiKey) {
+          const mask = makeApiKeyMask(apiKey.length);
+          setConnApiKeyMask(mask);
+          setConnApiKey(mask);
+        } else {
+          setConnApiKeyMask("");
+        }
       }
     }
     setConnStatus("Saved");
@@ -288,8 +331,8 @@ function Settings({ profile }: { profile?: string }): React.JSX.Element {
   async function handleSwitchToLocal(): Promise<void> {
     setConnMode("local");
     setConnRemoteUrl("");
-    setConnSavedRemoteUrl("");
     setConnApiKey("");
+    setConnApiKeyMask("");
     setConnHasApiKey(false);
     await window.hermesAPI.setConnectionConfig("local", "", "");
     setConnStatus(t("settings.switchedToLocal"));
@@ -653,6 +696,44 @@ function Settings({ profile }: { profile?: string }): React.JSX.Element {
           </div>
         </div>
 
+        {!apiServerKeyMissing ? null : connMode === "local" ? (
+          <div className="settings-api-key-banner">
+            <div className="settings-api-key-banner-title">
+              Session history disabled — <code>API_SERVER_KEY</code> not set
+            </div>
+            <div className="settings-api-key-banner-desc">
+              Without an API server key the gateway cannot authenticate session
+              continuation requests. Messages will still send, but conversation
+              history won&apos;t be preserved across restarts.
+            </div>
+            <button
+              className="btn btn-primary"
+              disabled={generatingKey}
+              onClick={async () => {
+                setGeneratingKey(true);
+                await window.hermesAPI.generateApiServerKey(profile);
+                setApiServerKeyMissing(false);
+                setGeneratingKey(false);
+                setConnStatus("API key generated — gateway restarting…");
+                setTimeout(() => setConnStatus(null), 4000);
+              }}
+            >
+              {generatingKey ? "Generating…" : "Generate & save a key for me"}
+            </button>
+          </div>
+        ) : (
+          <div className="settings-api-key-banner settings-api-key-banner--info">
+            <div className="settings-api-key-banner-title">
+              Set <code>API_SERVER_KEY</code> on the remote server
+            </div>
+            <div className="settings-api-key-banner-desc">
+              {connMode === "ssh"
+                ? "SSH mode: add API_SERVER_KEY=<your-key> to ~/.hermes/profiles/<profile>/.env on the remote host, then restart the gateway there."
+                : "Remote mode: add API_SERVER_KEY=<your-key> to the .env on your remote Hermes server, then restart the gateway."}
+            </div>
+          </div>
+        )}
+
         {connMode === "remote" && (
           <>
             <div className="settings-field">
@@ -681,7 +762,7 @@ function Settings({ profile }: { profile?: string }): React.JSX.Element {
                 value={connApiKey}
                 onChange={(e) => setConnApiKey(e.target.value)}
                 onFocus={(e) => {
-                  if (connApiKey === REMOTE_API_KEY_MASK) {
+                  if (connApiKey === connApiKeyMask) {
                     e.currentTarget.select();
                   }
                 }}
@@ -896,6 +977,45 @@ function Settings({ profile }: { profile?: string }): React.JSX.Element {
           <div className="settings-field-hint">
             {t("settings.language.hint")}
           </div>
+        </div>
+      </div>
+
+      <div className="settings-section">
+        <div className="settings-section-title">
+          {t("settings.sections.privacy")}
+        </div>
+        <div className="settings-field">
+          <label className="settings-field-label">
+            {t("settings.analytics.label")}
+            <label
+              className="tools-toggle"
+              style={{ marginLeft: 12, verticalAlign: "middle" }}
+            >
+              <input
+                type="checkbox"
+                checked={analyticsEnabled}
+                onChange={(e) => {
+                  const enabled = e.target.checked;
+                  setAnalyticsEnabled(enabled);
+                  setAnalyticsConsent(enabled);
+                }}
+              />
+              <span className="tools-toggle-track" />
+            </label>
+          </label>
+          <div className="settings-field-hint">
+            {t("settings.analytics.hint")}
+          </div>
+          <ul
+            className="settings-field-hint"
+            style={{ paddingLeft: "1.25em", marginTop: 4 }}
+          >
+            <li>{t("settings.analytics.disclosure.uuid")}</li>
+            <li>{t("settings.analytics.disclosure.platform")}</li>
+            <li>{t("settings.analytics.disclosure.navigation")}</li>
+            <li>{t("settings.analytics.disclosure.endpoint")}</li>
+            <li>{t("settings.analytics.disclosure.notCollected")}</li>
+          </ul>
         </div>
       </div>
 

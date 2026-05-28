@@ -1,5 +1,9 @@
 import { useState, useCallback, useEffect } from "react";
 import Chat, { ChatMessage } from "../Chat/Chat";
+import {
+  dbItemsToChatMessages,
+  type DbHistoryItem,
+} from "../Chat/sessionHistory";
 import Sessions from "../Sessions/Sessions";
 import Agents from "../Agents/Agents";
 import Settings from "../Settings/Settings";
@@ -287,16 +291,10 @@ function Layout({
 
   const handleResumeSession = useCallback(
     async (sessionId: string) => {
-      const dbMessages = await window.hermesAPI.getSessionMessages(sessionId);
-      const chatMessages: ChatMessage[] = dbMessages.map((m) => ({
-        id: `db-${m.id}`,
-        role: m.role === "user" ? "user" : "agent",
-        content: m.content,
-        ...(m.attachments && m.attachments.length > 0
-          ? { attachments: m.attachments }
-          : {}),
-      }));
-      setMessages(chatMessages);
+      const items = (await window.hermesAPI.getSessionMessages(
+        sessionId,
+      )) as DbHistoryItem[];
+      setMessages(dbItemsToChatMessages(items));
       setCurrentSessionId(sessionId);
       goTo("chat");
     },
@@ -437,7 +435,7 @@ function Layout({
 
         {visitedViews.has("models") && (
           <div style={paneStyle("models")}>
-            <Models profile={activeProfile} />
+            <Models profile={activeProfile} visible={view === "models"} />
           </div>
         )}
 

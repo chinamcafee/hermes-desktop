@@ -3,7 +3,22 @@ export default {
   sections: {
     hermesAgent: "Hermes Agent",
     appearance: "外観",
+    privacy: "プライバシー",
     credentialPool: "認証情報プール",
+  },
+  analytics: {
+    label: "匿名の利用状況分析を送信する",
+    hint: "プロジェクトの PostHog インスタンス（EU ホスト）に匿名・集計済みの利用状況データを送信することで Hermes の改善に役立てます。いつでもオフにできます。",
+    disclosure: {
+      uuid: "このデバイスにのみ保存されるインストールごとのランダムな識別子（氏名・メールアドレス・アカウント情報は含まれません）。",
+      platform: "ご利用の OS、Electron バージョン、Node.js バージョン。",
+      navigation:
+        "アプリ内で開いた画面（例：チャット、セッション、設定）。チャット内容、プロンプト、モデル応答、ファイルの内容は収集しません。",
+      endpoint:
+        "データは eu.i.posthog.com（PostHog EU クラウド）に送信されます。セッション録画とページビューの自動取得は無効です。",
+      notCollected:
+        "収集しないもの：チャットメッセージ、ファイルパス、API キー、モデル設定、アカウント認証情報。",
+    },
   },
   theme: {
     label: "テーマ",
@@ -40,6 +55,13 @@ export default {
   customProviderHint:
     "任意の OpenAI 互換 API（LM Studio・Ollama・vLLM 等）を使用",
   modelHint: "デフォルトのモデル名（空欄でプロバイダのデフォルトを使用）",
+  refreshModels: "モデル一覧を更新",
+  discoveringModels: "利用可能なモデルを読み込んでいます…",
+  discoveredCount: "{{count}} 個のモデルが利用可能です — 入力して絞り込めます",
+  discoveryNoKey:
+    "利用可能なモデル一覧を読み込むには、このプロバイダの API キーを .env に設定してください",
+  discoveryError:
+    "プロバイダのモデル一覧を取得できませんでした — モデル名を直接入力することもできます",
   customBaseUrlHint: "OpenAI 互換 API エンドポイント",
   poolHint:
     "同じプロバイダの API キーを複数追加して自動ローテーション・負荷分散。Hermes が順に使い回します。",

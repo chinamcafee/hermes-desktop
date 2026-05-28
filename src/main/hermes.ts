@@ -1,4 +1,5 @@
 import { ChildProcess, spawn } from "child_process";
+import { randomUUID } from "crypto";
 import { existsSync, readFileSync, appendFileSync, unlinkSync } from "fs";
 import { delimiter, join } from "path";
 import { homedir } from "os";
@@ -13,32 +14,54 @@ import {
   resolveHermesAgentRuntime,
   runtimePath,
 } from "./hermes-runtime";
-import { getModelConfig, readEnv, getConnectionConfig } from "./config";
+import {
+  getApiServerKey,
+  getConnectionConfig,
+  getModelConfig,
+  readEnv,
+} from "./config";
 import {
   getSshTunnelUrl,
   isSshTunnelActive,
   isSshTunnelHealthy,
   startSshTunnel,
 } from "./ssh-tunnel";
-import { stripAnsi } from "./utils";
+import { pidIsAliveAs, stripAnsi } from "./utils";
 import { readModels } from "./models";
 import { HIDDEN_SUBPROCESS_OPTIONS } from "./process-options";
-import {
-  type Attachment,
-  escapeXmlAttr,
-} from "../shared/attachments";
+import { type Attachment, escapeXmlAttr } from "../shared/attachments";
 
 const LOCAL_API_URL = "http://127.0.0.1:8642";
+
+/**
+ * Normalise a remote-mode URL the user typed into the connection
+ * settings.  Strips trailing slashes and, importantly, a trailing
+ * `/v1` segment — callers append `/v1/<path>` themselves, so leaving
+ * the user's `/v1` would produce `http://host/v1/v1/chat/completions`
+ * → 404.  Reported as #266 (multiple users entered the URL "with
+ * /v1" because the gateway's curl examples show that form).
+ *
+ * Also tolerates trailing whitespace and the rare `/v1/` (slash-suffixed)
+ * form.  Returns the cleaned string.
+ */
+export function normaliseRemoteUrl(raw: string): string {
+  let url = (raw || "").trim();
+  // Strip trailing slashes
+  url = url.replace(/\/+$/, "");
+  // Strip trailing `/v1` (callers append /v1/<path> themselves)
+  url = url.replace(/\/v1$/i, "");
+  return url;
+}
 
 export function getApiUrl(): string {
   const conn = getConnectionConfig();
   if (conn.mode === "ssh") {
     const sshUrl = getSshTunnelUrl();
     if (!sshUrl) throw new Error("SSH tunnel is not active");
-    return sshUrl;
+    return normaliseRemoteUrl(sshUrl);
   }
   if (conn.mode === "remote" && conn.remoteUrl) {
-    return conn.remoteUrl.replace(/\/+$/, "");
+    return normaliseRemoteUrl(conn.remoteUrl);
   }
   return LOCAL_API_URL;
 }
@@ -73,16 +96,12 @@ export function getRemoteAuthHeader(): Record<string, string> {
   return {};
 }
 
-function stripTrailingSlashes(url: string): string {
-  return url.replace(/\/+$/, "");
-}
-
 function resolveRemoteApiKey(url: string, apiKey?: string): string {
   if (apiKey !== undefined) return apiKey;
 
   const conn = getConnectionConfig();
   if (conn.mode !== "remote" || !conn.apiKey || !conn.remoteUrl) return "";
-  if (stripTrailingSlashes(conn.remoteUrl) !== stripTrailingSlashes(url)) {
+  if (normaliseRemoteUrl(conn.remoteUrl) !== normaliseRemoteUrl(url)) {
     return "";
   }
   return conn.apiKey;
@@ -98,12 +117,44 @@ export async function ensureSshTunnelIfNeeded(): Promise<void> {
   }
 }
 
-const LOCAL_PROVIDERS = new Set([
+/**
+ * Providers whose chat path the desktop wires up explicitly with
+ * `OPENAI_BASE_URL` + a resolved `OPENAI_API_KEY` — rather than relying
+ * on the agent's native provider routing.
+ *
+ * The original set was just *local* LLM endpoints (lmstudio / ollama /
+ * vllm / llamacpp) plus the generic `custom` entry. That meant the
+ * built-in remote OpenAI-compatible providers (Groq, DeepSeek,
+ * Together, Fireworks, Cerebras, Mistral) — which are defined in
+ * `src/renderer/src/constants.ts:LOCAL_PRESETS` with their own
+ * `baseUrl` + `envKey` — slipped past this branch and tripped an
+ * upstream hermes-agent fallback that misroutes the request to
+ * OpenAI's API while still sending the user's provider key, producing
+ * a 401 like *"Incorrect API key provided: sk-… You can find your
+ * API key at https://platform.openai.com/account/api-keys."*
+ *
+ * Including them here lets the same `URL_KEY_MAP` lookup that already
+ * handles `provider="custom"` with a known commercial host also fire
+ * when the user picks the built-in entry — same routing, same key,
+ * no upstream-fallback leak.
+ */
+const OPENAI_COMPAT_PROVIDERS = new Set([
+  // Generic
   "custom",
+  // Local LLMs
   "lmstudio",
   "ollama",
   "vllm",
   "llamacpp",
+  // Built-in remote OpenAI-compatible providers (must stay in sync
+  // with the `id` field of remote-group entries in renderer
+  // `LOCAL_PRESETS`).
+  "groq",
+  "deepseek",
+  "together",
+  "fireworks",
+  "cerebras",
+  "mistral",
 ]);
 
 // Map base-URL patterns to the API key env var they need
@@ -180,8 +231,39 @@ platforms:
 //  HTTP API streaming (fast path — no process spawn)
 // ────────────────────────────────────────────────────
 
+/**
+ * Pull the streaming reasoning / thinking text from one SSE `delta`
+ * object, if present. Two shapes seen in the wild:
+ *
+ *   - DeepSeek (reasoning models): `delta.reasoning_content`
+ *   - OpenAI o1/o3-style streams + some OpenRouter routes:
+ *     `delta.reasoning` (older OpenAI thinking-mode docs also use this
+ *     field name).
+ *
+ * Returns `""` (falsy) for any other shape, so the caller can skip
+ * forwarding without a null check.
+ *
+ * Exported so we can unit-test the field-extraction without booting
+ * the whole HTTP path. (#352)
+ */
+export function extractReasoningDelta(delta: unknown): string {
+  if (!delta || typeof delta !== "object") return "";
+  const d = delta as Record<string, unknown>;
+  if (typeof d.reasoning_content === "string" && d.reasoning_content)
+    return d.reasoning_content;
+  if (typeof d.reasoning === "string" && d.reasoning) return d.reasoning;
+  return "";
+}
+
 export interface ChatCallbacks {
   onChunk: (text: string) => void;
+  /** Streaming reasoning / thinking tokens, when the provider emits them
+   *  alongside `content`. DeepSeek surfaces these as `delta.reasoning_content`;
+   *  OpenAI o1/o3-style streams use `delta.reasoning`. Forwarded on a
+   *  dedicated channel so the renderer can render the thinking bubble
+   *  live instead of waiting for a state-DB refresh on focus change
+   *  (issue #352). */
+  onReasoningChunk?: (text: string) => void;
   onDone: (sessionId?: string) => void;
   onError: (error: string) => void;
   onToolProgress?: (tool: string) => void;
@@ -259,6 +341,26 @@ export function buildUserContent(
   return [{ type: "text" as const, text: composedText }, ...imageParts];
 }
 
+/**
+ * Build the system message that scopes a conversation to a working folder
+ * (issue #27). Returns null when no folder is set (undefined / empty /
+ * whitespace) so callers can skip injection. Exported for unit testing.
+ */
+export function contextFolderSystemMessage(
+  contextFolder?: string,
+): { role: "system"; content: string } | null {
+  const folder = contextFolder?.trim();
+  if (!folder) return null;
+  return {
+    role: "system",
+    content:
+      `The working folder for this conversation is ${folder}. ` +
+      `When the user asks you to read, create, modify, or run project ` +
+      `files, use the file, terminal, and code-execution tools with ` +
+      `absolute paths under this folder.`,
+  };
+}
+
 function sendMessageViaApi(
   message: string,
   cb: ChatCallbacks,
@@ -266,6 +368,7 @@ function sendMessageViaApi(
   _resumeSessionId?: string,
   history?: Array<{ role: string; content: string }>,
   attachments?: Attachment[],
+  contextFolder?: string,
 ): ChatHandle {
   const mc = getModelConfig(profile);
   const controller = new AbortController();
@@ -285,6 +388,14 @@ function sendMessageViaApi(
   const userContent = buildUserContent(message, attachments);
   messages.push({ role: "user", content: userContent });
 
+  // Context folder (issue #27): when the conversation is bound to a working
+  // folder, prepend a system message so the agent scopes file/terminal work
+  // there. Injected only at the request-build step — the renderer's visible
+  // transcript stays clean, and getSessionMessages filters non-user/assistant
+  // roles, so reloaded sessions stay clean too.
+  const ctxSystem = contextFolderSystemMessage(contextFolder);
+  if (ctxSystem) messages.unshift(ctxSystem);
+
   const body = JSON.stringify({
     model: mc.model || "hermes-agent",
     messages,
@@ -296,8 +407,51 @@ function sendMessageViaApi(
     "Content-Type": "application/json",
     ...getRemoteAuthHeader(),
   };
+  // Local API server key (API_SERVER_KEY in the profile's .env /
+  // config.yaml) only applies in local mode — in remote/SSH mode the
+  // remote endpoint's own auth header (set above) is authoritative and
+  // must not be overwritten.
+  if (!isRemoteMode()) {
+    const apiServerKey = getApiServerKey(profile);
+    console.log(
+      "[hermes] apiServerKey=",
+      apiServerKey ? apiServerKey.slice(0, 12) + "…" : "(none)",
+    );
+    if (apiServerKey) {
+      headers.Authorization = `Bearer ${apiServerKey}`;
+    }
+  }
 
-  let sessionId = _resumeSessionId || "";
+  // Session id: always send via `X-Hermes-Session-Id` so the gateway
+  // doesn't fall back to its `_derive_chat_session_id` fingerprint —
+  // sha256(system_prompt + first_user_message)[:16] — which collides
+  // across every chat whose first user message is the same (e.g. "Hi").
+  // The collision silently fragments state.db rows across unrelated
+  // conversations and, post-#352, surfaces as old-session content
+  // bleeding into new chats when our end-of-stream merge reads
+  // getSessionMessages(). Filed upstream as
+  // NousResearch/hermes-agent#7484 (security framing — same root cause).
+  //
+  // Format: `desk-<ms>-<uuidv4>`. UUIDv4 alone is collision-safe
+  // probabilistically (~10⁻³⁶ for any pair); the timestamp prefix makes
+  // it defensively unique even under a hypothetical PRNG bug, and the
+  // `desk-` tag makes desktop-originated sessions visually distinct
+  // from the gateway's fingerprint-derived `api-<hash>` ids in
+  // state.db / logs.
+  //
+  // Gate on auth: the gateway rejects `X-Hermes-Session-Id` with 403
+  // when API_SERVER_KEY isn't configured (its history-load is gated
+  // behind auth). The desktop auto-generates API_SERVER_KEY at install
+  // and remote mode supplies its own bearer, so in practice this
+  // branch is always taken; the guard exists only so a misconfigured
+  // local install degrades to the pre-fix (fingerprint) behaviour
+  // rather than 403-looping.
+  const hasAuth = "Authorization" in headers;
+  let sessionId =
+    _resumeSessionId || (hasAuth ? `desk-${Date.now()}-${randomUUID()}` : "");
+  if (sessionId) {
+    headers["X-Hermes-Session-Id"] = sessionId;
+  }
   let hasContent = false;
   let finished = false; // guard against double callbacks
   let abortedByCaller = false;
@@ -308,6 +462,12 @@ function sendMessageViaApi(
   function finish(error?: string): void {
     if (finished) return;
     finished = true;
+    console.log(
+      "[hermes] finish called:",
+      error ? `error=${error}` : "done",
+      "sessionId=",
+      sessionId,
+    );
     if (error) {
       cb.onError(error);
     } else {
@@ -337,13 +497,7 @@ function sendMessageViaApi(
     const probeMod = probeUrl.startsWith("https") ? https : http;
     const probeReq = probeMod.request(
       probeUrl,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...getRemoteAuthHeader(),
-        },
-      },
+      { method: "POST", headers },
       (res) => {
         let raw = "";
         res.on("data", (d) => {
@@ -424,6 +578,16 @@ function sendMessageViaApi(
           rateLimitRemaining: parsed.usage.rate_limit_remaining,
           rateLimitReset: parsed.usage.rate_limit_reset,
         });
+      }
+
+      // Reasoning / thinking tokens, when the provider emits them.
+      // Forwarded on a dedicated callback so the renderer can render the
+      // thinking bubble live (#352). We do NOT set `hasContent = true`
+      // here — reasoning alone shouldn't suppress the "empty stream"
+      // diagnostic probe.
+      const reasoningDelta = extractReasoningDelta(delta);
+      if (reasoningDelta && cb.onReasoningChunk) {
+        cb.onReasoningChunk(reasoningDelta);
       }
 
       if (delta?.content) {
@@ -610,12 +774,24 @@ function sendMessageViaCli(
     PYTHONUNBUFFERED: "1",
   };
 
-  // Inject all API keys from the profile .env so the CLI can access them
+  // Inject all API keys from the profile .env so the CLI can access them.
+  // The built-in remote OpenAI-compatible providers (DeepSeek, Together,
+  // Fireworks, Cerebras, Mistral) are listed here too — without them the
+  // agent has no way to see the user-configured key when the user picked
+  // the built-in provider entry rather than a `custom` entry, and the
+  // upstream fallback chain then misroutes the request (see #260 / the
+  // `pickAutoApiKeyForCustomProvider` workaround in config.ts).
   const KNOWN_API_KEYS = [
     "OPENROUTER_API_KEY",
     "OPENAI_API_KEY",
     "ANTHROPIC_API_KEY",
     "GROQ_API_KEY",
+    "DEEPSEEK_API_KEY",
+    "TOGETHER_API_KEY",
+    "FIREWORKS_API_KEY",
+    "CEREBRAS_API_KEY",
+    "MISTRAL_API_KEY",
+    "PERPLEXITY_API_KEY",
     "GLM_API_KEY",
     "KIMI_API_KEY",
     "MINIMAX_API_KEY",
@@ -639,7 +815,7 @@ function sendMessageViaCli(
     }
   }
 
-  const isCustomEndpoint = LOCAL_PROVIDERS.has(mc.provider);
+  const isCustomEndpoint = OPENAI_COMPAT_PROVIDERS.has(mc.provider);
   if (isCustomEndpoint && mc.baseUrl) {
     // Check if this model has an explicit apiMode from custom_providers
     let modelApiMode: string | null = null;
@@ -807,6 +983,7 @@ export async function sendMessage(
   resumeSessionId?: string,
   history?: Array<{ role: string; content: string }>,
   attachments?: Attachment[],
+  contextFolder?: string,
 ): Promise<ChatHandle> {
   ensureInitialized();
 
@@ -819,6 +996,7 @@ export async function sendMessage(
       resumeSessionId,
       history,
       attachments,
+      contextFolder,
     );
   }
 
@@ -835,6 +1013,7 @@ export async function sendMessage(
       resumeSessionId,
       history,
       attachments,
+      contextFolder,
     );
   }
 
@@ -882,6 +1061,18 @@ let gatewayProcess: ChildProcess | null = null;
 let gatewayStartedByApp = false;
 
 export function startGateway(profile?: string): boolean {
+  // Defensive: the local gateway is never the right thing to spawn in
+  // remote/SSH mode — the user is pointing at an off-machine server.
+  // Callers should already gate, but several IPC handlers historically
+  // forgot to (issue #266), and reaching `spawn(HERMES_PYTHON, …)` when
+  // there's no local hermes-agent install produces an uncaught ENOENT
+  // that pops a generic error dialog.  Refuse cleanly here.
+  if (isRemoteMode()) {
+    console.warn(
+      "[gateway] startGateway() called in remote/SSH mode — refusing local spawn",
+    );
+    return false;
+  }
   ensureInitialized();
   if (isGatewayRunning()) return false;
   const runtime = resolveHermesAgentRuntime();
@@ -979,16 +1170,16 @@ export function stopGateway(force = false): void {
   apiServerAvailable = false;
 }
 
+// Python image prefixes covering both native Windows (pythonw.exe / python.exe)
+// and POSIX (python, python3, pythonw). Used to verify the PID we read from
+// gateway.pid actually belongs to a python process before reporting alive.
+const GATEWAY_IMAGE_PREFIXES = ["python", "pythonw"];
+
 export function isGatewayRunning(): boolean {
   if (gatewayProcess && !gatewayProcess.killed) return true;
   const pid = readPidFile();
   if (!pid) return false;
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch {
-    return false;
-  }
+  return pidIsAliveAs(pid, GATEWAY_IMAGE_PREFIXES);
 }
 
 export function isApiReady(): boolean {
@@ -1000,7 +1191,7 @@ export function testRemoteConnection(
   apiKey?: string,
 ): Promise<boolean> {
   return new Promise((resolve) => {
-    const target = `${stripTrailingSlashes(url)}/health`;
+    const target = `${normaliseRemoteUrl(url)}/health`;
     const mod = target.startsWith("https") ? https : http;
     const headers: Record<string, string> = {};
     const resolvedApiKey = resolveRemoteApiKey(url, apiKey);
@@ -1023,6 +1214,10 @@ export function testRemoteConnection(
 }
 
 export function restartGateway(profile?: string): void {
+  // Same defensive gate as startGateway — the local gateway has no role
+  // in remote/SSH mode.  Cheap to check; catches IPC paths that don't
+  // wrap their restart calls in an isRemoteMode() check.
+  if (isRemoteMode()) return;
   if (!gatewayStartedByApp && !isGatewayRunning()) return;
   stopGateway(true);
   setTimeout(() => {

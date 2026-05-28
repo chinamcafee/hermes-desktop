@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useRef } from "react";
 import type { ChatInputHandle } from "../ChatInput";
-import type { Attachment, ChatMessage } from "../types";
+import type { Attachment, ChatMessage, ChatBubbleMessage } from "../types";
+
+function hasContent(msg: ChatMessage): msg is ChatBubbleMessage {
+  return (
+    msg.kind === "user" ||
+    msg.kind === "assistant" ||
+    (!msg.kind && (msg.role === "user" || msg.role === "agent"))
+  );
+}
 
 interface LocalCommands {
   isLocal: (text: string) => boolean;
@@ -17,10 +25,16 @@ interface UseChatActionsArgs {
   onSessionStarted?: () => void;
   chatInputRef: React.RefObject<ChatInputHandle | null>;
   localCommands: LocalCommands;
+  /** Working folder bound to this conversation (issue #27), or null. */
+  contextFolder: string | null;
 }
 
 interface UseChatActionsResult {
-  handleSend: (text: string, attachments?: Attachment[]) => Promise<void>;
+  handleSend: (
+    text: string,
+    attachments?: Attachment[],
+    skipLoadingCheck?: boolean,
+  ) => Promise<void>;
   handleQuickAsk: (text: string, attachments?: Attachment[]) => Promise<void>;
   handleAbort: () => void;
   handleApprove: () => void;
@@ -43,6 +57,7 @@ export function useChatActions({
   onSessionStarted,
   chatInputRef,
   localCommands,
+  contextFolder,
 }: UseChatActionsArgs): UseChatActionsResult {
   const messagesRef = useRef(messages);
   const isLoadingRef = useRef(isLoading);
@@ -73,23 +88,29 @@ export function useChatActions({
           text,
           profile,
           hermesSessionId || undefined,
-          messagesRef.current.map((m) => ({
+          messagesRef.current.filter(hasContent).map((m) => ({
             role: m.role,
             content: m.content,
           })),
           attachments,
+          contextFolder ?? undefined,
         );
       } catch {
         // onChatError IPC already surfaces this to the user
       }
     },
-    [profile, hermesSessionId],
+    [profile, hermesSessionId, contextFolder],
   );
 
   const handleSend = useCallback(
-    async (text: string, attachments?: Attachment[]): Promise<void> => {
+    async (
+      text: string,
+      attachments?: Attachment[],
+      skipLoadingCheck = false,
+    ): Promise<void> => {
       const hasPayload = text.length > 0 || (attachments?.length ?? 0) > 0;
-      if (!hasPayload || isLoadingRef.current) return;
+      if (!hasPayload) return;
+      if (!skipLoadingCheck && isLoadingRef.current) return;
 
       if (text && localCommands.isLocal(text)) {
         const cmd = text.split(/\s+/)[0].toLowerCase();

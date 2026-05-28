@@ -11,7 +11,8 @@ export default {
   custom: "Personalizado",
   typeModelName: "Digite o nome do modelo...",
   emptyTitle: "Como posso ajudar você hoje?",
-  emptyHint: "Peça-me para escrever código, responder perguntas, pesquisar na web e mais",
+  emptyHint:
+    "Peça-me para escrever código, responder perguntas, pesquisar na web e mais",
   suggestionSearch: "Pesquisar na web",
   suggestionReminder: "Definir um lembrete",
   suggestionEmail: "Resumir e-mails",
@@ -22,6 +23,9 @@ export default {
   deny: "Negar",
   newChat: "Novo chat (Cmd+N)",
   clearChat: "Limpar chat",
+  setContextFolder: "Definir pasta de contexto",
+  contextFolderActive: "Pasta de contexto: {{path}}",
+  removeContextFolder: "Remover pasta de contexto",
   attach: "Anexar arquivos",
   removeAttachment: "Remover anexo",
   dropToAttach: "Solte os arquivos para anexar",
@@ -34,14 +38,20 @@ export default {
     "{{name}}: anexos PDF/binários exigem o modo local — imagens e arquivos de texto continuam funcionando.",
   fastMode: "Modo Rápido",
   fastModeOn: "Modo Rápido LIGADO",
-  fastModeActive: "Processamento prioritário ativo — menor latência em modelos suportados. Clique para desativar.",
-  fastModeInactive: "Ative o processamento prioritário para menor latência em modelos OpenAI e Anthropic.",
+  fastModeActive:
+    "Processamento prioritário ativo — menor latência em modelos suportados. Clique para desativar.",
+  fastModeInactive:
+    "Ative o processamento prioritário para menor latência em modelos OpenAI e Anthropic.",
   availableCommands: "Comandos Disponíveis",
   categoryChat: "Chat",
   categoryAgent: "Agente",
   categoryTools: "Ferramentas",
   categoryInfo: "Informação",
   noUsageData: "Nenhum dado de uso ainda. Envie uma mensagem primeiro.",
+  media: {
+    open: "Abrir",
+    saveAs: "Salvar como…",
+  },
   commands: {
     new: "Iniciar um novo chat",
     clear: "Limpar o histórico da conversa",
