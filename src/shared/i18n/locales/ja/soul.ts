@@ -1,11 +1,14 @@
 export default {
   title: "ペルソナ",
-  subtitle:
-    "SOUL.md でエージェントの性格、トーン、指示を定義",
+  subtitle: "SOUL.md でエージェントの性格、トーン、指示を定義",
   resetTitle: "デフォルトに戻す",
   reset: "リセット",
-  resetConfirm:
-    "デフォルトのペルソナに戻しますか？現在の内容は失われます。",
+  resetConfirm: "デフォルトのペルソナに戻しますか？現在の内容は失われます。",
   placeholder: "ここにエージェントのペルソナ指示を書いてください...",
   hint: "このファイルは会話ごとに新しく読み込まれます。エージェントの性格、コミュニケーションスタイル、常時指示を定義するために使ってください。",
+  teamParentTitle: "チーム親ペルソナ",
+  localTitle: "ローカルペルソナ",
+  effectiveTitle: "有効ペルソナ",
+  readonly: "読み取り専用",
+  editable: "編集可",
 } as const;

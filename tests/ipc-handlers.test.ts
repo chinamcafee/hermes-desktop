@@ -65,6 +65,21 @@ describe("New IPC handlers from v0.8/v0.9 features", () => {
     "run-hermes-dump",
     "list-mcp-servers",
     "discover-memory-providers",
+    "team-status",
+    "team-connect",
+    "team-login",
+    "team-use",
+    "team-off",
+    "team-logout",
+    "team-token-set",
+    "team-breaker-status",
+    "team-breaker-set",
+    "soul-state",
+    "write-local-soul",
+    "recompute-soul",
+    "cloud-backup-status",
+    "cloud-backup-run",
+    "cloud-backup-schedule",
   ];
 
   for (const ch of newChannels) {

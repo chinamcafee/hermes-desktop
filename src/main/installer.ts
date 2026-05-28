@@ -15,6 +15,11 @@ import { profileHome, stripAnsi } from "./utils";
 import { setupAskpass, AskpassHandle } from "./askpass";
 import { precacheSudoCredentials } from "./sudoCreds";
 import { HIDDEN_SUBPROCESS_OPTIONS } from "./process-options";
+import {
+  hermesRuntimeCliArgs,
+  resolveHermesAgentRuntime,
+  runtimePath,
+} from "./hermes-runtime";
 
 const IS_WINDOWS = process.platform === "win32";
 
@@ -268,7 +273,8 @@ export function checkInstallStatus(): InstallStatus {
   // `python --version` check used to run here adds 1–10s of cold-start
   // latency, so it now lives in `verifyInstall()` and is invoked lazily
   // by the renderer after the main UI is mounted.
-  const installed = existsSync(HERMES_PYTHON) && existsSync(HERMES_SCRIPT);
+  const runtime = resolveHermesAgentRuntime();
+  const installed = runtime.available;
   const configured = existsSync(HERMES_ENV_FILE);
   let hasApiKey = false;
   const verified = installed;
@@ -310,21 +316,25 @@ let _verifyCache: { ok: boolean; ts: number } | null = null;
 const VERIFY_TTL_MS = 5 * 60 * 1000;
 
 export async function verifyInstall(): Promise<boolean> {
-  if (!existsSync(HERMES_PYTHON) || !existsSync(HERMES_SCRIPT)) return false;
+  const runtime = resolveHermesAgentRuntime();
+  if (!runtime.available) return false;
   if (_verifyCache && Date.now() - _verifyCache.ts < VERIFY_TTL_MS) {
     return _verifyCache.ok;
   }
   return new Promise((resolve) => {
     execFile(
-      HERMES_PYTHON,
-      hermesCliArgs(["--version"]),
+      runtime.python,
+      hermesRuntimeCliArgs(["--version"]),
       {
-        cwd: HERMES_REPO,
+        cwd: runtime.repo,
         env: {
           ...process.env,
-          PATH: getEnhancedPath(),
+          PATH: [runtimePath(runtime), getEnhancedPath()].join(delimiter),
           HOME: homedir(),
           HERMES_HOME,
+          PYTHONPATH: [runtime.repo, process.env.PYTHONPATH || ""]
+            .filter(Boolean)
+            .join(delimiter),
         },
         timeout: 15000,
         ...HIDDEN_SUBPROCESS_OPTIONS,
@@ -343,8 +353,9 @@ let _cachedVersion: string | null = null;
 let _versionFetching = false;
 
 export async function getHermesVersion(): Promise<string | null> {
+  const runtime = resolveHermesAgentRuntime();
   if (_cachedVersion !== null) return _cachedVersion;
-  if (!existsSync(HERMES_PYTHON) || !existsSync(HERMES_SCRIPT)) return null;
+  if (!runtime.available) return null;
   if (_versionFetching) {
     // Wait for in-flight fetch
     return new Promise((resolve) => {
@@ -359,15 +370,18 @@ export async function getHermesVersion(): Promise<string | null> {
   _versionFetching = true;
   return new Promise((resolve) => {
     execFile(
-      HERMES_PYTHON,
-      hermesCliArgs(["--version"]),
+      runtime.python,
+      hermesRuntimeCliArgs(["--version"]),
       {
-        cwd: HERMES_REPO,
+        cwd: runtime.repo,
         env: {
           ...process.env,
-          PATH: getEnhancedPath(),
+          PATH: [runtimePath(runtime), getEnhancedPath()].join(delimiter),
           HOME: homedir(),
           HERMES_HOME,
+          PYTHONPATH: [runtime.repo, process.env.PYTHONPATH || ""]
+            .filter(Boolean)
+            .join(delimiter),
         },
         timeout: 15000,
         ...HIDDEN_SUBPROCESS_OPTIONS,
@@ -390,17 +404,21 @@ export function clearVersionCache(): void {
 }
 
 export function runHermesDoctor(): string {
-  if (!existsSync(HERMES_PYTHON) || !existsSync(HERMES_SCRIPT)) {
+  const runtime = resolveHermesAgentRuntime();
+  if (!runtime.available) {
     return "Hermes is not installed.";
   }
   try {
-    const output = execFileSync(HERMES_PYTHON, hermesCliArgs(["doctor"]), {
-      cwd: HERMES_REPO,
+    const output = execFileSync(runtime.python, hermesRuntimeCliArgs(["doctor"]), {
+      cwd: runtime.repo,
       env: {
         ...process.env,
-        PATH: getEnhancedPath(),
+        PATH: [runtimePath(runtime), getEnhancedPath()].join(delimiter),
         HOME: homedir(),
         HERMES_HOME,
+        PYTHONPATH: [runtime.repo, process.env.PYTHONPATH || ""]
+          .filter(Boolean)
+          .join(delimiter),
       },
       stdio: ["ignore", "pipe", "pipe"],
       timeout: 30000,
@@ -428,7 +446,8 @@ export function checkOpenClawExists(): { found: boolean; path: string | null } {
 export async function runClawMigrate(
   onProgress: (progress: InstallProgress) => void,
 ): Promise<void> {
-  if (!existsSync(HERMES_PYTHON) || !existsSync(HERMES_SCRIPT)) {
+  const runtime = resolveHermesAgentRuntime();
+  if (!runtime.available) {
     throw new Error("Hermes is not installed.");
   }
 
@@ -452,15 +471,18 @@ export async function runClawMigrate(
   emit(`Migrating from ${openclaw.path}...\n`);
 
   return new Promise((resolve, reject) => {
-    const args = hermesCliArgs(["claw", "migrate", "--preset", "full"]);
+    const args = hermesRuntimeCliArgs(["claw", "migrate", "--preset", "full"]);
 
-    const proc = spawn(HERMES_PYTHON, args, {
-      cwd: HERMES_REPO,
+    const proc = spawn(runtime.python, args, {
+      cwd: runtime.repo,
       env: {
         ...process.env,
-        PATH: getEnhancedPath(),
+        PATH: [runtimePath(runtime), getEnhancedPath()].join(delimiter),
         HOME: homedir(),
         HERMES_HOME,
+        PYTHONPATH: [runtime.repo, process.env.PYTHONPATH || ""]
+          .filter(Boolean)
+          .join(delimiter),
         TERM: "dumb",
       },
       stdio: ["ignore", "pipe", "pipe"],
@@ -493,7 +515,8 @@ export async function runClawMigrate(
 export async function runHermesUpdate(
   onProgress: (progress: InstallProgress) => void,
 ): Promise<void> {
-  if (!existsSync(HERMES_PYTHON) || !existsSync(HERMES_SCRIPT)) {
+  const runtime = resolveHermesAgentRuntime();
+  if (!runtime.available) {
     throw new Error("Hermes is not installed. Please install it first.");
   }
 
@@ -512,13 +535,16 @@ export async function runHermesUpdate(
   emit("Running hermes update...\n");
 
   return new Promise((resolve, reject) => {
-    const proc = spawn(HERMES_PYTHON, hermesCliArgs(["update"]), {
-      cwd: HERMES_REPO,
+    const proc = spawn(runtime.python, hermesRuntimeCliArgs(["update"]), {
+      cwd: runtime.repo,
       env: {
         ...process.env,
-        PATH: getEnhancedPath(),
+        PATH: [runtimePath(runtime), getEnhancedPath()].join(delimiter),
         HOME: homedir(),
         HERMES_HOME,
+        PYTHONPATH: [runtime.repo, process.env.PYTHONPATH || ""]
+          .filter(Boolean)
+          .join(delimiter),
         TERM: "dumb",
       },
       stdio: ["ignore", "pipe", "pipe"],
@@ -900,24 +926,28 @@ async function runInstallWindows(emit: (t: string) => void): Promise<void> {
 export async function runHermesBackup(
   profile?: string,
 ): Promise<{ success: boolean; path?: string; error?: string }> {
-  if (!existsSync(HERMES_PYTHON) || !existsSync(HERMES_SCRIPT)) {
+  const runtime = resolveHermesAgentRuntime();
+  if (!runtime.available) {
     return { success: false, error: "Hermes is not installed." };
   }
-  const args = hermesCliArgs();
+  const args = hermesRuntimeCliArgs();
   if (profile && profile !== "default") args.push("-p", profile);
   args.push("backup");
 
   return new Promise((resolve) => {
     execFile(
-      HERMES_PYTHON,
+      runtime.python,
       args,
       {
-        cwd: HERMES_REPO,
+        cwd: runtime.repo,
         env: {
           ...process.env,
-          PATH: getEnhancedPath(),
+          PATH: [runtimePath(runtime), getEnhancedPath()].join(delimiter),
           HOME: homedir(),
           HERMES_HOME,
+          PYTHONPATH: [runtime.repo, process.env.PYTHONPATH || ""]
+            .filter(Boolean)
+            .join(delimiter),
           TERM: "dumb",
         },
         timeout: 120000,
@@ -949,24 +979,28 @@ export async function runHermesImport(
   archivePath: string,
   profile?: string,
 ): Promise<{ success: boolean; error?: string }> {
-  if (!existsSync(HERMES_PYTHON) || !existsSync(HERMES_SCRIPT)) {
+  const runtime = resolveHermesAgentRuntime();
+  if (!runtime.available) {
     return { success: false, error: "Hermes is not installed." };
   }
-  const args = hermesCliArgs();
+  const args = hermesRuntimeCliArgs();
   if (profile && profile !== "default") args.push("-p", profile);
   args.push("import", archivePath);
 
   return new Promise((resolve) => {
     execFile(
-      HERMES_PYTHON,
+      runtime.python,
       args,
       {
-        cwd: HERMES_REPO,
+        cwd: runtime.repo,
         env: {
           ...process.env,
-          PATH: getEnhancedPath(),
+          PATH: [runtimePath(runtime), getEnhancedPath()].join(delimiter),
           HOME: homedir(),
           HERMES_HOME,
+          PYTHONPATH: [runtime.repo, process.env.PYTHONPATH || ""]
+            .filter(Boolean)
+            .join(delimiter),
           TERM: "dumb",
         },
         timeout: 120000,
@@ -991,20 +1025,24 @@ export async function runHermesImport(
 // ────────────────────────────────────────────────────
 
 export function runHermesDump(): Promise<string> {
-  if (!existsSync(HERMES_PYTHON) || !existsSync(HERMES_SCRIPT)) {
+  const runtime = resolveHermesAgentRuntime();
+  if (!runtime.available) {
     return Promise.resolve("Hermes is not installed.");
   }
   return new Promise((resolve) => {
     execFile(
-      HERMES_PYTHON,
-      hermesCliArgs(["dump"]),
+      runtime.python,
+      hermesRuntimeCliArgs(["dump"]),
       {
-        cwd: HERMES_REPO,
+        cwd: runtime.repo,
         env: {
           ...process.env,
-          PATH: getEnhancedPath(),
+          PATH: [runtimePath(runtime), getEnhancedPath()].join(delimiter),
           HOME: homedir(),
           HERMES_HOME,
+          PYTHONPATH: [runtime.repo, process.env.PYTHONPATH || ""]
+            .filter(Boolean)
+            .join(delimiter),
           TERM: "dumb",
         },
         timeout: 30000,
@@ -1040,7 +1078,8 @@ export interface MemoryProviderInfo {
 export function discoverMemoryProviders(
   profile?: string,
 ): MemoryProviderInfo[] {
-  const pluginsDir = join(HERMES_REPO, "plugins", "memory");
+  const runtime = resolveHermesAgentRuntime();
+  const pluginsDir = join(runtime.repo, "plugins", "memory");
   if (!existsSync(pluginsDir)) return [];
 
   const activeProvider = getActiveMemoryProvider(profile);

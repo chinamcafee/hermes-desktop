@@ -11,6 +11,10 @@ interface SavedModel {
   provider: string;
   model: string;
   baseUrl: string;
+  source?: string;
+  userDefined?: boolean;
+  authenticated?: boolean;
+  warning?: string;
   createdAt: number;
 }
 
@@ -18,7 +22,7 @@ function providerLabelKey(value: string): string {
   return PROVIDERS.options.find((p) => p.value === value)?.label || value;
 }
 
-function Models(): React.JSX.Element {
+function Models({ profile }: { profile?: string }): React.JSX.Element {
   const { t } = useI18n();
   const [models, setModels] = useState<SavedModel[]>([]);
   const [search, setSearch] = useState("");
@@ -59,10 +63,10 @@ function Models(): React.JSX.Element {
   }
 
   const loadModels = useCallback(async () => {
-    const list = await window.hermesAPI.listModels();
+    const list = await window.hermesAPI.listModels(profile);
     setModels(list);
     setLoading(false);
-  }, []);
+  }, [profile]);
 
   useEffect(() => {
     loadModels();
@@ -130,6 +134,10 @@ function Models(): React.JSX.Element {
       setFormError(t("models.nameRequired"));
       return;
     }
+    if (!formBaseUrl.trim()) {
+      setFormError("Custom Desktop model entries must include Base URL. Built-in provider models are synced from Hermes Agent.");
+      return;
+    }
     setFormError("");
 
     if (editingModel) {
@@ -138,19 +146,20 @@ function Models(): React.JSX.Element {
         provider: formProvider,
         model,
         baseUrl: formBaseUrl.trim(),
-      });
+      }, profile);
     } else {
       await window.hermesAPI.addModel(
         name,
         formProvider,
         model,
         formBaseUrl.trim(),
+        profile,
       );
     }
 
     if (formApiKey.trim() && formProvider === "custom") {
       const envKey = resolveCustomEnvKey(formBaseUrl.trim());
-      await window.hermesAPI.setEnv(envKey, formApiKey.trim());
+      await window.hermesAPI.setEnv(envKey, formApiKey.trim(), profile);
     }
 
     closeModal();
@@ -158,7 +167,7 @@ function Models(): React.JSX.Element {
   }
 
   async function handleDelete(id: string): Promise<void> {
-    await window.hermesAPI.removeModel(id);
+    await window.hermesAPI.removeModel(id, profile);
     setConfirmDelete(null);
     await loadModels();
   }
@@ -228,8 +237,10 @@ function Models(): React.JSX.Element {
           {filtered.map((m) => (
             <div
               key={m.id}
-              className="models-card"
-              onClick={() => openEditModal(m)}
+              className={`models-card ${m.userDefined ? "" : "models-card-readonly"}`}
+              onClick={() => {
+                if (m.userDefined) openEditModal(m);
+              }}
             >
               <div className="models-card-header">
                 <div className="models-card-title">
@@ -238,12 +249,13 @@ function Models(): React.JSX.Element {
                 </div>
                 <span className="models-card-provider">
                   {t(providerLabelKey(m.provider))}
+                  {!m.userDefined && " · synced"}
                 </span>
               </div>
               <div className="models-card-model">{m.model}</div>
               {m.baseUrl && <div className="models-card-url">{m.baseUrl}</div>}
               <div className="models-card-footer">
-                {confirmDelete === m.id ? (
+                {m.userDefined && confirmDelete === m.id ? (
                   <div
                     className="models-card-confirm"
                     onClick={(e) => e.stopPropagation()}
@@ -263,7 +275,7 @@ function Models(): React.JSX.Element {
                       {t("models.no")}
                     </button>
                   </div>
-                ) : (
+                ) : m.userDefined ? (
                   <button
                     className="btn-ghost models-card-delete"
                     onClick={(e) => {
@@ -274,7 +286,7 @@ function Models(): React.JSX.Element {
                   >
                     <Trash size={14} />
                   </button>
-                )}
+                ) : null}
               </div>
             </div>
           ))}

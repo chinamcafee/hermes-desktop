@@ -6,6 +6,8 @@ import Settings from "../Settings/Settings";
 import Skills from "../Skills/Skills";
 import Soul from "../Soul/Soul";
 import Memory from "../Memory/Memory";
+import CloudBackup from "../CloudBackup/CloudBackup";
+import Team from "../Team/Team";
 import Tools from "../Tools/Tools";
 import Gateway from "../Gateway/Gateway";
 import Office from "../Office/Office";
@@ -32,9 +34,11 @@ import {
   Timer,
   Kanban as KanbanIcon,
   Download,
+  Globe,
 } from "../../assets/icons";
 import type { LucideIcon } from "lucide-react";
 import { useI18n } from "../../components/useI18n";
+import type { TeamStatus } from "../../../../shared/team-bridge";
 
 type View =
   | "chat"
@@ -44,7 +48,9 @@ type View =
   | "models"
   | "providers"
   | "skills"
+  | "team"
   | "soul"
+  | "cloud-backup"
   | "memory"
   | "tools"
   | "schedules"
@@ -61,13 +67,79 @@ const NAV_ITEMS: { view: View; icon: LucideIcon; labelKey: string }[] = [
   { view: "models", icon: Layers, labelKey: "navigation.models" },
   { view: "providers", icon: KeyRound, labelKey: "navigation.providers" },
   { view: "skills", icon: Puzzle, labelKey: "navigation.skills" },
+  { view: "team", icon: Globe, labelKey: "navigation.team" },
   { view: "soul", icon: Sparkles, labelKey: "navigation.soul" },
+  {
+    view: "cloud-backup",
+    icon: Download,
+    labelKey: "navigation.cloudBackup",
+  },
   { view: "memory", icon: Brain, labelKey: "navigation.memory" },
   { view: "tools", icon: Wrench, labelKey: "navigation.tools" },
   { view: "schedules", icon: Timer, labelKey: "navigation.schedules" },
   { view: "gateway", icon: Signal, labelKey: "navigation.gateway" },
   { view: "settings", icon: SettingsIcon, labelKey: "navigation.settings" },
 ];
+
+function layoutTeamPaused(status: TeamStatus | null): boolean {
+  return (
+    status?.breaker?.mode === "manual_open" || status?.breaker?.state === "open"
+  );
+}
+
+function layoutTeamAuthenticated(status: TeamStatus | null): boolean {
+  if (!status) return false;
+  if (status.account_authenticated === true || status.accountAuthenticated === true) {
+    return true;
+  }
+  return (
+    status.mode === "team" &&
+    Boolean(status.context) &&
+    !status.session?.error
+  );
+}
+
+function layoutTeamLoginRequired(status: TeamStatus | null): boolean {
+  if (!status || layoutTeamAuthenticated(status)) return false;
+  return Boolean(
+    status.login_required === true ||
+      status.loginRequired === true ||
+      status.connection_configured === true ||
+      status.connectionConfigured === true ||
+      status.remote,
+  );
+}
+
+function layoutTeamMode(status: TeamStatus | null, error: string): string {
+  if (error) return "unavailable";
+  if (layoutTeamPaused(status)) return "paused";
+  if (layoutTeamAuthenticated(status)) return "team";
+  if (layoutTeamLoginRequired(status)) return "login-required";
+  return "local";
+}
+
+function layoutTeamLabel(status: TeamStatus | null, error: string): string {
+  const mode = layoutTeamMode(status, error);
+  if (mode === "team") return "Team mode active";
+  if (mode === "login-required") return "Team login required";
+  if (mode === "paused") return "Team API paused";
+  if (mode === "unavailable") return "Team unavailable";
+  return "Local mode";
+}
+
+function layoutTeamIdentity(status: TeamStatus | null, error: string): string {
+  if (error) return error;
+  const context = status?.context || status?.saved_context || status?.savedContext;
+  const member =
+    context?.member_id ||
+    context?.memberId ||
+    status?.session?.member_id ||
+    status?.session?.memberId ||
+    "";
+  const org = context?.org_id || context?.orgId || "";
+  const remoteStatus = status?.remote_status || status?.remoteStatus || "";
+  return String(member || org || remoteStatus || "No team context");
+}
 
 interface LayoutProps {
   verifyWarning?: boolean;
@@ -92,6 +164,8 @@ function Layout({
   );
   // Remote-only mode — SSH tunnel has full access; only pure HTTP remote mode restricts screens
   const [remoteMode, setRemoteMode] = useState(false);
+  const [teamStatus, setTeamStatus] = useState<TeamStatus | null>(null);
+  const [teamStatusError, setTeamStatusError] = useState("");
 
   const paneStyle = (target: View): React.CSSProperties => ({
     display: view === target ? "flex" : "none",
@@ -109,6 +183,25 @@ function Layout({
   useEffect(() => {
     window.hermesAPI.isRemoteOnlyMode().then(setRemoteMode);
   }, [view]);
+
+  const refreshTeamStatus = useCallback(async (): Promise<void> => {
+    try {
+      const next = await window.hermesAPI.getTeamStatus(activeProfile);
+      setTeamStatus(next);
+      setTeamStatusError("");
+    } catch (err) {
+      setTeamStatus(null);
+      setTeamStatusError(err instanceof Error ? err.message : String(err));
+    }
+  }, [activeProfile]);
+
+  useEffect(() => {
+    void refreshTeamStatus();
+    const timer = window.setInterval(() => {
+      void refreshTeamStatus();
+    }, 30000);
+    return () => window.clearInterval(timer);
+  }, [refreshTeamStatus]);
 
   // Auto-update state
   const [updateVersion, setUpdateVersion] = useState<string | null>(null);
@@ -210,6 +303,11 @@ function Layout({
     [goTo],
   );
 
+  const teamMode = layoutTeamMode(teamStatus, teamStatusError);
+  const teamLabel = layoutTeamLabel(teamStatus, teamStatusError);
+  const teamIdentity = layoutTeamIdentity(teamStatus, teamStatusError);
+  const showTeamBanner = teamMode !== "local";
+
   return (
     <div className="layout">
       <aside className="sidebar">
@@ -259,6 +357,14 @@ function Layout({
               )}
             </button>
           )}
+          <button
+            className={`sidebar-team-badge ${teamMode}`}
+            onClick={() => goTo("team")}
+            title={teamIdentity}
+          >
+            <Globe size={13} />
+            <span>{teamLabel}</span>
+          </button>
           <div className="sidebar-footer-text">
             {activeProfile === "default" ? t("common.appName") : activeProfile}
           </div>
@@ -271,6 +377,15 @@ function Layout({
             onReinstall={onReinstall}
             onDismiss={onDismissVerifyWarning}
           />
+        )}
+        {showTeamBanner && (
+          <button
+            className={`team-global-banner ${teamMode}`}
+            onClick={() => goTo("team")}
+          >
+            <span>{teamLabel}</span>
+            <strong>{teamIdentity}</strong>
+          </button>
         )}
         <div style={paneStyle("chat")}>
           <Chat
@@ -322,7 +437,7 @@ function Layout({
 
         {visitedViews.has("models") && (
           <div style={paneStyle("models")}>
-            <Models />
+            <Models profile={activeProfile} />
           </div>
         )}
 
@@ -349,13 +464,27 @@ function Layout({
           </div>
         )}
 
+        {visitedViews.has("team") && (
+          <div style={paneStyle("team")}>
+            <Team
+              profile={activeProfile}
+              onStatusChange={(next) => {
+                setTeamStatus(next);
+                setTeamStatusError("");
+              }}
+            />
+          </div>
+        )}
+
         {visitedViews.has("soul") && (
           <div style={paneStyle("soul")}>
-            {remoteMode ? (
-              <RemoteNotice feature="Persona" />
-            ) : (
-              <Soul profile={activeProfile} />
-            )}
+            <Soul profile={activeProfile} />
+          </div>
+        )}
+
+        {visitedViews.has("cloud-backup") && (
+          <div style={paneStyle("cloud-backup")}>
+            <CloudBackup profile={activeProfile} />
           </div>
         )}
 
@@ -390,10 +519,7 @@ function Layout({
             {remoteMode ? (
               <RemoteNotice feature="Kanban" />
             ) : (
-              <Kanban
-                profile={activeProfile}
-                visible={view === "kanban"}
-              />
+              <Kanban profile={activeProfile} visible={view === "kanban"} />
             )}
           </div>
         )}

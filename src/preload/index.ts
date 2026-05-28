@@ -1,6 +1,19 @@
 import { contextBridge, ipcRenderer, webUtils } from "electron";
 import type { AppLocale } from "../shared/i18n/types";
 import type { Attachment } from "../shared/attachments";
+import type {
+  CloudBackupCadence,
+  CloudBackupResource,
+  CloudBackupRunResult,
+  CloudBackupStatus,
+  SoulState,
+  TeamBreakerAction,
+  TeamBreakerStatus,
+  TeamCommandResult,
+  TeamContextInput,
+  TeamLoginInput,
+  TeamStatus,
+} from "../shared/team-bridge";
 
 const electronAPI = {
   process: {
@@ -375,6 +388,61 @@ const hermesAPI = {
     ipcRenderer.invoke("write-soul", content, profile),
   resetSoul: (profile?: string): Promise<string> =>
     ipcRenderer.invoke("reset-soul", profile),
+  getTeamStatus: (profile?: string): Promise<TeamStatus> =>
+    ipcRenderer.invoke("team-status", profile),
+  connectTeamCloud: (
+    url: string,
+    profile?: string,
+  ): Promise<TeamCommandResult> =>
+    ipcRenderer.invoke("team-connect", url, profile),
+  loginTeamCloud: (
+    input: TeamLoginInput,
+    profile?: string,
+  ): Promise<TeamCommandResult> =>
+    ipcRenderer.invoke("team-login", input, profile),
+  useTeamContext: (
+    input: TeamContextInput,
+    profile?: string,
+  ): Promise<TeamCommandResult> =>
+    ipcRenderer.invoke("team-use", input, profile),
+  disableTeamCloud: (profile?: string): Promise<TeamCommandResult> =>
+    ipcRenderer.invoke("team-off", profile),
+  logoutTeamCloud: (profile?: string): Promise<TeamCommandResult> =>
+    ipcRenderer.invoke("team-logout", profile),
+  setTeamToken: (
+    token: string,
+    profile?: string,
+  ): Promise<TeamCommandResult> =>
+    ipcRenderer.invoke("team-token-set", token, profile),
+  getTeamBreaker: (profile?: string): Promise<TeamBreakerStatus> =>
+    ipcRenderer.invoke("team-breaker-status", profile),
+  setTeamBreaker: (
+    action: TeamBreakerAction,
+    profile?: string,
+  ): Promise<TeamBreakerStatus> =>
+    ipcRenderer.invoke("team-breaker-set", action, profile),
+  getSoulState: (profile?: string): Promise<SoulState> =>
+    ipcRenderer.invoke("soul-state", profile),
+  writeLocalSoul: (content: string, profile?: string): Promise<SoulState> =>
+    ipcRenderer.invoke("write-local-soul", content, profile),
+  recomputeSoul: (profile?: string): Promise<SoulState> =>
+    ipcRenderer.invoke("recompute-soul", profile),
+  getCloudBackupStatus: (
+    resource: CloudBackupResource,
+    profile?: string,
+  ): Promise<CloudBackupStatus> =>
+    ipcRenderer.invoke("cloud-backup-status", resource, profile),
+  runCloudBackup: (
+    resource: CloudBackupResource,
+    profile?: string,
+  ): Promise<CloudBackupRunResult> =>
+    ipcRenderer.invoke("cloud-backup-run", resource, profile),
+  scheduleCloudBackup: (
+    resource: CloudBackupResource,
+    cadence: CloudBackupCadence,
+    profile?: string,
+  ): Promise<Record<string, unknown>> =>
+    ipcRenderer.invoke("cloud-backup-schedule", resource, cadence, profile),
 
   // Tools
   getToolsets: (
@@ -475,22 +543,27 @@ const hermesAPI = {
     ipcRenderer.invoke("set-credential-pool", provider, entries),
 
   // Models
-  listModels: (): Promise<
+  listModels: (profile?: string): Promise<
     Array<{
       id: string;
       name: string;
       provider: string;
       model: string;
       baseUrl: string;
+      authenticated?: boolean;
+      source?: string;
+      userDefined?: boolean;
+      warning?: string;
       createdAt: number;
     }>
-  > => ipcRenderer.invoke("list-models"),
+  > => ipcRenderer.invoke("list-models", profile),
 
   addModel: (
     name: string,
     provider: string,
     model: string,
     baseUrl: string,
+    profile?: string,
   ): Promise<{
     id: string;
     name: string;
@@ -498,13 +571,37 @@ const hermesAPI = {
     model: string;
     baseUrl: string;
     createdAt: number;
-  }> => ipcRenderer.invoke("add-model", name, provider, model, baseUrl),
+  }> => ipcRenderer.invoke("add-model", name, provider, model, baseUrl, profile),
 
-  removeModel: (id: string): Promise<boolean> =>
-    ipcRenderer.invoke("remove-model", id),
+  removeModel: (id: string, profile?: string): Promise<boolean> =>
+    ipcRenderer.invoke("remove-model", id, profile),
 
-  updateModel: (id: string, fields: Record<string, string>): Promise<boolean> =>
-    ipcRenderer.invoke("update-model", id, fields),
+  updateModel: (
+    id: string,
+    fields: Record<string, string>,
+    profile?: string,
+  ): Promise<boolean> => ipcRenderer.invoke("update-model", id, fields, profile),
+
+  getLocalHermesAgentPath: (): Promise<string> =>
+    ipcRenderer.invoke("get-local-hermes-agent-path"),
+  setLocalHermesAgentPath: (
+    path: string,
+  ): Promise<{
+    repo: string;
+    python: string;
+    script: string;
+    source: string;
+    available: boolean;
+    configuredPath: string;
+  }> => ipcRenderer.invoke("set-local-hermes-agent-path", path),
+  getHermesRuntimeInfo: (): Promise<{
+    repo: string;
+    python: string;
+    script: string;
+    source: string;
+    available: boolean;
+    configuredPath: string;
+  }> => ipcRenderer.invoke("get-hermes-runtime-info"),
 
   // Claw3D
   claw3dStatus: (): Promise<{
@@ -606,8 +703,10 @@ const hermesAPI = {
   },
 
   onUpdateError: (callback: (message: string) => void): (() => void) => {
-    const handler = (_event: Electron.IpcRendererEvent, message: unknown): void =>
-      callback(String(message));
+    const handler = (
+      _event: Electron.IpcRendererEvent,
+      message: unknown,
+    ): void => callback(String(message));
     ipcRenderer.on("update-error", handler);
     return () => ipcRenderer.removeListener("update-error", handler);
   },
@@ -701,18 +800,8 @@ const hermesAPI = {
     switchAfter?: boolean,
     profile?: string,
   ) =>
-    ipcRenderer.invoke(
-      "kanban-create-board",
-      slug,
-      name,
-      switchAfter,
-      profile,
-    ),
-  kanbanRemoveBoard: (
-    slug: string,
-    hardDelete?: boolean,
-    profile?: string,
-  ) =>
+    ipcRenderer.invoke("kanban-create-board", slug, name, switchAfter, profile),
+  kanbanRemoveBoard: (slug: string, hardDelete?: boolean, profile?: string) =>
     ipcRenderer.invoke("kanban-remove-board", slug, hardDelete, profile),
   kanbanListTasks: (filters?: {
     status?: string;
@@ -754,11 +843,8 @@ const hermesAPI = {
     ipcRenderer.invoke("kanban-archive-task", taskId, profile),
   kanbanSpecifyTask: (taskId: string, profile?: string) =>
     ipcRenderer.invoke("kanban-specify-task", taskId, profile),
-  kanbanReclaimTask: (
-    taskId: string,
-    reason?: string,
-    profile?: string,
-  ) => ipcRenderer.invoke("kanban-reclaim-task", taskId, reason, profile),
+  kanbanReclaimTask: (taskId: string, reason?: string, profile?: string) =>
+    ipcRenderer.invoke("kanban-reclaim-task", taskId, reason, profile),
   kanbanCommentTask: (taskId: string, body: string, profile?: string) =>
     ipcRenderer.invoke("kanban-comment-task", taskId, body, profile),
   kanbanDispatchOnce: (dryRun?: boolean, profile?: string) =>

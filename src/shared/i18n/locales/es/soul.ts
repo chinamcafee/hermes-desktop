@@ -8,4 +8,9 @@ export default {
     "¿Restablecer la personalidad predeterminada? Se perderá tu contenido actual.",
   placeholder: "Escribe aquí las instrucciones de personalidad de tu agente...",
   hint: "Este archivo se carga de nuevo en cada conversación. Úsalo para definir la personalidad de tu agente, su estilo de comunicación y cualquier instrucción permanente.",
+  teamParentTitle: "Persona principal del equipo",
+  localTitle: "Persona local",
+  effectiveTitle: "Persona efectiva",
+  readonly: "Solo lectura",
+  editable: "Editable",
 } as const;

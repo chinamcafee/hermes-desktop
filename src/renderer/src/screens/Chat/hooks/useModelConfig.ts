@@ -49,7 +49,7 @@ export function useModelConfig(profile?: string): UseModelConfigResult {
   const reload = useCallback(async (): Promise<void> => {
     const [mc, savedModels] = await Promise.all([
       window.hermesAPI.getModelConfig(profile),
-      window.hermesAPI.listModels(),
+      window.hermesAPI.listModels(profile),
     ]);
     setCurrentModel(mc.model);
     setCurrentProvider(mc.provider);

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Refresh } from "../../assets/icons";
 import { useI18n } from "../../components/useI18n";
+import type { SoulState } from "../../../../shared/team-bridge";
 
 interface SoulProps {
   profile?: string;
@@ -9,22 +10,45 @@ interface SoulProps {
 function Soul({ profile }: SoulProps): React.JSX.Element {
   const { t } = useI18n();
   const [content, setContent] = useState("");
+  const [soulState, setSoulState] = useState<SoulState | null>(null);
   const [loading, setLoading] = useState(true);
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState("");
   const [showReset, setShowReset] = useState(false);
   const loaded = useRef(false);
+  const skipNextSave = useRef(false);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const applySoulState = useCallback((state: SoulState): void => {
+    const localContent = state.local_soul?.content ?? "";
+    skipNextSave.current = true;
+    setSoulState(state);
+    setContent(localContent);
+  }, []);
 
   const loadSoul = useCallback(async (): Promise<void> => {
     loaded.current = false;
     setLoading(true);
-    const text = await window.hermesAPI.readSoul(profile);
-    setContent(text);
-    setLoading(false);
-    setTimeout(() => {
+    setError("");
+    try {
+      const state = await window.hermesAPI.getSoulState(profile);
+      applySoulState(state);
+    } catch (err) {
+      const text = await window.hermesAPI.readSoul(profile);
+      applySoulState({
+        mode: "local",
+        local_soul: { exists: Boolean(text), content: text },
+        team_parent_soul: null,
+        effective_soul: { content: text, merge_status: "local" },
+        merge: { status: "local" },
+        bridge_unavailable: true,
+        error: err instanceof Error ? err.message : String(err),
+      });
+    } finally {
+      setLoading(false);
       loaded.current = true;
-    }, 300);
-  }, [profile]);
+    }
+  }, [applySoulState, profile]);
 
   useEffect(() => {
     loadSoul();
@@ -33,15 +57,34 @@ function Soul({ profile }: SoulProps): React.JSX.Element {
   const saveSoul = useCallback(
     async (text: string) => {
       if (!loaded.current) return;
-      await window.hermesAPI.writeSoul(text, profile);
-      setSaved(true);
-      setTimeout(() => setSaved(false), 2000);
+      setError("");
+      try {
+        const teamMode = soulState?.mode === "team";
+        if (teamMode) {
+          await window.hermesAPI.writeLocalSoul(text, profile);
+          const refreshed = await window.hermesAPI.getSoulState(profile);
+          applySoulState(refreshed);
+        } else if (window.hermesAPI.writeLocalSoul) {
+          const next = await window.hermesAPI.writeLocalSoul(text, profile);
+          applySoulState(next);
+        } else {
+          await window.hermesAPI.writeSoul(text, profile);
+        }
+        setSaved(true);
+        setTimeout(() => setSaved(false), 2000);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err));
+      }
     },
-    [profile],
+    [applySoulState, profile, soulState?.mode],
   );
 
   useEffect(() => {
     if (!loaded.current) return;
+    if (skipNextSave.current) {
+      skipNextSave.current = false;
+      return;
+    }
     if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => {
       saveSoul(content);
@@ -54,8 +97,18 @@ function Soul({ profile }: SoulProps): React.JSX.Element {
   async function handleReset(): Promise<void> {
     const newContent = await window.hermesAPI.resetSoul(profile);
     loaded.current = false;
+    skipNextSave.current = true;
     setContent(newContent);
     setShowReset(false);
+    if (soulState?.mode === "team") {
+      try {
+        await window.hermesAPI.writeLocalSoul(newContent, profile);
+        const refreshed = await window.hermesAPI.getSoulState(profile);
+        applySoulState(refreshed);
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err));
+      }
+    }
     setSaved(true);
     setTimeout(() => {
       loaded.current = true;
@@ -72,6 +125,15 @@ function Soul({ profile }: SoulProps): React.JSX.Element {
       </div>
     );
   }
+
+  const isTeamMode = soulState?.mode === "team";
+  const teamParentContent = soulState?.team_parent_soul?.content ?? "";
+  const effectiveContent = soulState?.effective_soul?.content ?? content;
+  const mergeStatus =
+    soulState?.merge?.status ||
+    soulState?.effective_soul?.merge_status ||
+    soulState?.mode ||
+    "local";
 
   return (
     <div className="soul-container">
@@ -93,6 +155,8 @@ function Soul({ profile }: SoulProps): React.JSX.Element {
         </button>
       </div>
 
+      {error && <div className="memory-error">{error}</div>}
+
       {showReset && (
         <div className="soul-reset-confirm">
           <span>{t("soul.resetConfirm")}</span>
@@ -110,13 +174,59 @@ function Soul({ profile }: SoulProps): React.JSX.Element {
         </div>
       )}
 
-      <textarea
-        className="soul-editor"
-        value={content}
-        onChange={(e) => setContent(e.target.value)}
-        placeholder={t("soul.placeholder")}
-        spellCheck={false}
-      />
+      {isTeamMode ? (
+        <div className="soul-team-grid">
+          <section className="soul-panel">
+            <div className="soul-panel-header">
+              <h3>{t("soul.teamParentTitle")}</h3>
+              <span>{t("soul.readonly")}</span>
+            </div>
+            <textarea
+              className="soul-editor soul-editor-panel"
+              value={teamParentContent}
+              disabled
+              readOnly
+              spellCheck={false}
+            />
+          </section>
+
+          <section className="soul-panel soul-panel-local">
+            <div className="soul-panel-header">
+              <h3>{t("soul.localTitle")}</h3>
+              <span>{saved ? t("common.saved") : t("soul.editable")}</span>
+            </div>
+            <textarea
+              className="soul-editor soul-editor-panel"
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              placeholder={t("soul.placeholder")}
+              spellCheck={false}
+            />
+          </section>
+
+          <section className="soul-panel">
+            <div className="soul-panel-header">
+              <h3>{t("soul.effectiveTitle")}</h3>
+              <span>{mergeStatus}</span>
+            </div>
+            <textarea
+              className="soul-editor soul-editor-panel"
+              value={effectiveContent}
+              disabled
+              readOnly
+              spellCheck={false}
+            />
+          </section>
+        </div>
+      ) : (
+        <textarea
+          className="soul-editor"
+          value={content}
+          onChange={(e) => setContent(e.target.value)}
+          placeholder={t("soul.placeholder")}
+          spellCheck={false}
+        />
+      )}
 
       <div className="soul-hint">{t("soul.hint")}</div>
     </div>

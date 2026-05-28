@@ -12,10 +12,7 @@ import { electronApp, optimizer, is } from "@electron-toolkit/utils";
 import type { AppUpdater } from "electron-updater";
 import icon from "../../resources/icon.png?asset";
 import type { Attachment } from "../shared/attachments";
-import {
-  stageAttachment,
-  clearStagedAttachments,
-} from "./attachment-staging";
+import { stageAttachment, clearStagedAttachments } from "./attachment-staging";
 import {
   checkInstallStatus,
   verifyInstall,
@@ -88,13 +85,23 @@ import {
   getPlatformEnabled,
   setPlatformEnabled,
 } from "./config";
-import { listSessions, getSessionMessages, searchSessions, deleteSession } from "./sessions";
+import {
+  listSessions,
+  getSessionMessages,
+  searchSessions,
+  deleteSession,
+} from "./sessions";
 import {
   syncSessionCache,
   listCachedSessions,
   updateSessionTitle,
 } from "./session-cache";
 import { listModels, addModel, removeModel, updateModel } from "./models";
+import {
+  getConfiguredHermesAgentPath,
+  getHermesRuntimeInfo,
+  setConfiguredHermesAgentPath,
+} from "./hermes-runtime";
 import {
   listProfiles,
   createProfile,
@@ -109,6 +116,29 @@ import {
   writeUserProfile,
 } from "./memory";
 import { readSoul, writeSoul, resetSoul } from "./soul";
+import {
+  getTeamStatus as getBridgeTeamStatus,
+  connectTeamCloud as connectBridgeTeamCloud,
+  loginTeamCloud as loginBridgeTeamCloud,
+  useTeamContext as useBridgeTeamContext,
+  disableTeamCloud as disableBridgeTeamCloud,
+  logoutTeamCloud as logoutBridgeTeamCloud,
+  setTeamToken as setBridgeTeamToken,
+  getTeamBreaker as getBridgeTeamBreaker,
+  setTeamBreaker as setBridgeTeamBreaker,
+  getSoulState as getBridgeSoulState,
+  writeLocalSoul as writeBridgeLocalSoul,
+  recomputeSoul as recomputeBridgeSoul,
+  getCloudBackupStatus as getBridgeCloudBackupStatus,
+  runCloudBackup as runBridgeCloudBackup,
+  scheduleCloudBackup as scheduleBridgeCloudBackup,
+} from "./team-bridge";
+import type {
+  SoulState,
+  TeamBreakerAction,
+  TeamContextInput,
+  TeamLoginInput,
+} from "../shared/team-bridge";
 import { getToolsets, setToolsetEnabled } from "./tools";
 import {
   listInstalledSkills,
@@ -262,14 +292,14 @@ function createWindow(): void {
     );
   });
 
-  mainWindow.webContents.on(
-    "console-message",
-    (_event, level, message, line, sourceId) => {
-      if (level >= 2) {
-        console.error(`[RENDERER ERROR] ${message} (${sourceId}:${line})`);
-      }
-    },
-  );
+  mainWindow.webContents.on("console-message", (details) => {
+    if (details.level === "warning" || details.level === "error") {
+      const log = details.level === "error" ? console.error : console.warn;
+      log(
+        `[RENDERER ${details.level.toUpperCase()}] ${details.message} (${details.sourceId}:${details.lineNumber})`,
+      );
+    }
+  });
 
   mainWindow.webContents.on(
     "did-fail-load",
@@ -867,6 +897,111 @@ function setupIPC(): void {
     if (conn.mode === "ssh" && conn.ssh) return sshResetSoul(conn.ssh, profile);
     return resetSoul(profile);
   });
+  ipcMain.handle("team-status", (_event, profile?: string) =>
+    getBridgeTeamStatus(profile),
+  );
+  ipcMain.handle(
+    "team-connect",
+    (_event, url: string, profile?: string) =>
+      connectBridgeTeamCloud(url, profile),
+  );
+  ipcMain.handle(
+    "team-login",
+    (_event, input: TeamLoginInput, profile?: string) =>
+      loginBridgeTeamCloud(input, profile),
+  );
+  ipcMain.handle(
+    "team-use",
+    (_event, input: TeamContextInput, profile?: string) =>
+      useBridgeTeamContext(input, profile),
+  );
+  ipcMain.handle("team-off", (_event, profile?: string) =>
+    disableBridgeTeamCloud(profile),
+  );
+  ipcMain.handle("team-logout", (_event, profile?: string) =>
+    logoutBridgeTeamCloud(profile),
+  );
+  ipcMain.handle(
+    "team-token-set",
+    (_event, token: string, profile?: string) =>
+      setBridgeTeamToken(token, profile),
+  );
+  ipcMain.handle("team-breaker-status", (_event, profile?: string) =>
+    getBridgeTeamBreaker(profile),
+  );
+  ipcMain.handle(
+    "team-breaker-set",
+    (_event, action: TeamBreakerAction, profile?: string) =>
+      setBridgeTeamBreaker(action, profile),
+  );
+  ipcMain.handle("soul-state", async (_event, profile?: string) => {
+    try {
+      return await getBridgeSoulState(profile);
+    } catch (err) {
+      const conn = getConnectionConfig();
+      if (conn.mode === "remote") throw err;
+      const content =
+        conn.mode === "ssh" && conn.ssh
+          ? await sshReadSoul(conn.ssh, profile)
+          : readSoul(profile);
+      return {
+        mode: "local",
+        local_soul: { exists: Boolean(content), content },
+        team_parent_soul: null,
+        effective_soul: { content, merge_status: "local" },
+        merge: { status: "local" },
+        bridge_unavailable: true,
+        error: err instanceof Error ? err.message : String(err),
+      } satisfies SoulState;
+    }
+  });
+  ipcMain.handle(
+    "write-local-soul",
+    async (_event, content: string, profile?: string) => {
+      try {
+        return await writeBridgeLocalSoul(content, profile);
+      } catch (err) {
+        const conn = getConnectionConfig();
+        if (conn.mode === "remote") throw err;
+        const saved =
+          conn.mode === "ssh" && conn.ssh
+            ? await sshWriteSoul(conn.ssh, content, profile)
+            : writeSoul(content, profile);
+        return {
+          saved,
+          mode: "local",
+          local_soul: { exists: Boolean(content), content },
+          team_parent_soul: null,
+          effective_soul: { content, merge_status: "local" },
+          merge: { status: saved ? "local" : "failed" },
+          bridge_unavailable: true,
+          error: err instanceof Error ? err.message : String(err),
+        } satisfies SoulState;
+      }
+    },
+  );
+  ipcMain.handle("recompute-soul", (_event, profile?: string) =>
+    recomputeBridgeSoul(profile),
+  );
+  ipcMain.handle(
+    "cloud-backup-status",
+    (_event, resource: "memory" | "soul", profile?: string) =>
+      getBridgeCloudBackupStatus(resource, profile),
+  );
+  ipcMain.handle(
+    "cloud-backup-run",
+    (_event, resource: "memory" | "soul", profile?: string) =>
+      runBridgeCloudBackup(resource, profile),
+  );
+  ipcMain.handle(
+    "cloud-backup-schedule",
+    (
+      _event,
+      resource: "memory" | "soul",
+      cadence: "off" | "hourly" | "daily" | "weekly" | "monthly",
+      profile?: string,
+    ) => scheduleBridgeCloudBackup(resource, cadence, profile),
+  );
 
   // Tools
   ipcMain.handle("get-toolsets", (_event, profile?: string) => {
@@ -967,34 +1102,57 @@ function setupIPC(): void {
   );
 
   // Models
-  ipcMain.handle("list-models", () => {
+  ipcMain.handle("list-models", (_event, profile?: string) => {
     const conn = getConnectionConfig();
     if (conn.mode === "ssh" && conn.ssh) return sshListModels(conn.ssh);
-    return listModels();
+    return listModels(profile);
   });
   ipcMain.handle(
     "add-model",
-    (_event, name: string, provider: string, model: string, baseUrl: string) => {
+    (
+      _event,
+      name: string,
+      provider: string,
+      model: string,
+      baseUrl: string,
+      profile?: string,
+    ) => {
       const conn = getConnectionConfig();
       if (conn.mode === "ssh" && conn.ssh) {
         return sshAddModel(conn.ssh, name, provider, model, baseUrl);
       }
-      return addModel(name, provider, model, baseUrl);
+      return addModel(name, provider, model, baseUrl, profile);
     },
   );
-  ipcMain.handle("remove-model", (_event, id: string) => {
+  ipcMain.handle("remove-model", (_event, id: string, profile?: string) => {
     const conn = getConnectionConfig();
     if (conn.mode === "ssh" && conn.ssh) return sshRemoveModel(conn.ssh, id);
-    return removeModel(id);
+    return removeModel(id, profile);
   });
   ipcMain.handle(
     "update-model",
-    (_event, id: string, fields: Record<string, string>) => {
+    (
+      _event,
+      id: string,
+      fields: Record<string, string>,
+      profile?: string,
+    ) => {
       const conn = getConnectionConfig();
-      if (conn.mode === "ssh" && conn.ssh) return sshUpdateModel(conn.ssh, id, fields);
-      return updateModel(id, fields);
+      if (conn.mode === "ssh" && conn.ssh)
+        return sshUpdateModel(conn.ssh, id, fields);
+      return updateModel(id, fields, profile);
     },
   );
+
+  ipcMain.handle("get-local-hermes-agent-path", () =>
+    getConfiguredHermesAgentPath(),
+  );
+  ipcMain.handle("set-local-hermes-agent-path", (_event, path: string) => {
+    setConfiguredHermesAgentPath(path);
+    clearVersionCache();
+    return getHermesRuntimeInfo();
+  });
+  ipcMain.handle("get-hermes-runtime-info", () => getHermesRuntimeInfo());
 
   // Claw3D
   ipcMain.handle("claw3d-status", () => getClaw3dStatus());

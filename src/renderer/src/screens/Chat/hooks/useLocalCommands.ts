@@ -115,6 +115,26 @@ export function useLocalCommands({
         }
 
         case "/persona": {
+          try {
+            const state = await window.hermesAPI.getSoulState(profile);
+            if (state.mode === "team") {
+              const teamParent = state.team_parent_soul?.content?.trim() || "_No team parent persona configured._";
+              const local = state.local_soul?.content?.trim() || "_No local persona configured._";
+              const effective = state.effective_soul?.content?.trim() || local;
+              const mergeStatus =
+                state.merge?.status ||
+                state.effective_soul?.merge_status ||
+                "unknown";
+              addAgentMessage(
+                `**Team Parent Persona**\n\n${teamParent}\n\n` +
+                  `**Local Persona**\n\n${local}\n\n` +
+                  `**Effective Persona** (${mergeStatus})\n\n${effective}`,
+              );
+              return true;
+            }
+          } catch {
+            /* fall back to the legacy local persona reader below */
+          }
           const soul = await window.hermesAPI.readSoul(profile);
           addAgentMessage(
             soul.trim()

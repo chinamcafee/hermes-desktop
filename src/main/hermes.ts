@@ -1,16 +1,18 @@
 import { ChildProcess, spawn } from "child_process";
 import { existsSync, readFileSync, appendFileSync, unlinkSync } from "fs";
-import { join } from "path";
+import { delimiter, join } from "path";
 import { homedir } from "os";
 import http from "http";
 import https from "https";
 import {
   HERMES_HOME,
-  HERMES_REPO,
-  HERMES_PYTHON,
-  hermesCliArgs,
   getEnhancedPath,
 } from "./installer";
+import {
+  hermesRuntimeCliArgs,
+  resolveHermesAgentRuntime,
+  runtimePath,
+} from "./hermes-runtime";
 import { getModelConfig, readEnv, getConnectionConfig } from "./config";
 import {
   getSshTunnelUrl,
@@ -298,6 +300,7 @@ function sendMessageViaApi(
   let sessionId = _resumeSessionId || "";
   let hasContent = false;
   let finished = false; // guard against double callbacks
+  let abortedByCaller = false;
   let lastError = ""; // capture embedded error messages
   // Tool progress pattern: `emoji tool_name` or `emoji description`
   const toolProgressRe = /^`([^\s`]+)\s+([^`]+)`$/;
@@ -310,6 +313,17 @@ function sendMessageViaApi(
     } else {
       cb.onDone(sessionId || undefined);
     }
+  }
+
+  function isAbortLikeError(err: Error): boolean {
+    const code = (err as NodeJS.ErrnoException).code || "";
+    return (
+      abortedByCaller &&
+      (err.name === "AbortError" ||
+        code === "ABORT_ERR" ||
+        code === "ECONNRESET" ||
+        err.message.toLowerCase().includes("aborted"))
+    );
   }
 
   function probeRealError(): void {
@@ -507,12 +521,15 @@ function sendMessageViaApi(
         finish(hasContent ? undefined : lastError);
       });
 
-      res.on("error", (err) => finish(`Stream error: ${err.message}`));
+      res.on("error", (err) => {
+        if (isAbortLikeError(err)) return;
+        finish(`Stream error: ${err.message}`);
+      });
     },
   );
 
   req.on("error", (err) => {
-    if (err.name === "AbortError") return;
+    if (isAbortLikeError(err)) return;
     finish(`API request failed: ${err.message}`);
   });
   req.on("timeout", () => {
@@ -527,6 +544,8 @@ function sendMessageViaApi(
 
   return {
     abort: () => {
+      abortedByCaller = true;
+      finish();
       controller.abort();
     },
   };
@@ -565,7 +584,8 @@ function sendMessageViaCli(
   const mc = getModelConfig(profile);
   const profileEnv = readEnv(profile);
 
-  const args = hermesCliArgs();
+  const runtime = resolveHermesAgentRuntime();
+  const args = hermesRuntimeCliArgs();
   if (profile && profile !== "default") {
     args.push("-p", profile);
   }
@@ -581,9 +601,12 @@ function sendMessageViaCli(
 
   const env: Record<string, string> = {
     ...(process.env as Record<string, string>),
-    PATH: getEnhancedPath(),
+    PATH: [runtimePath(runtime), getEnhancedPath()].join(delimiter),
     HOME: homedir(),
     HERMES_HOME: HERMES_HOME,
+    PYTHONPATH: [runtime.repo, process.env.PYTHONPATH || ""]
+      .filter(Boolean)
+      .join(delimiter),
     PYTHONUNBUFFERED: "1",
   };
 
@@ -684,8 +707,8 @@ function sendMessageViaCli(
     delete env.OPENROUTER_BASE_URL;
   }
 
-  const proc = spawn(HERMES_PYTHON, args, {
-    cwd: HERMES_REPO,
+  const proc = spawn(runtime.python, args, {
+    cwd: runtime.repo,
     env,
     stdio: ["ignore", "pipe", "pipe"],
     ...HIDDEN_SUBPROCESS_OPTIONS,
@@ -861,13 +884,17 @@ let gatewayStartedByApp = false;
 export function startGateway(profile?: string): boolean {
   ensureInitialized();
   if (isGatewayRunning()) return false;
+  const runtime = resolveHermesAgentRuntime();
 
   // Build gateway env with profile API keys
   const gatewayEnv: Record<string, string> = {
     ...(process.env as Record<string, string>),
-    PATH: getEnhancedPath(),
+    PATH: [runtimePath(runtime), getEnhancedPath()].join(delimiter),
     HOME: homedir(),
     HERMES_HOME: HERMES_HOME,
+    PYTHONPATH: [runtime.repo, process.env.PYTHONPATH || ""]
+      .filter(Boolean)
+      .join(delimiter),
     API_SERVER_ENABLED: "true", // Ensure API server starts with gateway
   };
 
@@ -879,8 +906,8 @@ export function startGateway(profile?: string): boolean {
     }
   }
 
-  gatewayProcess = spawn(HERMES_PYTHON, hermesCliArgs(["gateway"]), {
-    cwd: HERMES_REPO,
+  gatewayProcess = spawn(runtime.python, hermesRuntimeCliArgs(["gateway"]), {
+    cwd: runtime.repo,
     env: gatewayEnv,
     stdio: "ignore",
     detached: true,

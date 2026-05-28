@@ -53,6 +53,15 @@ function Settings({ profile }: { profile?: string }): React.JSX.Element {
   const [updateResultType, setUpdateResultType] = useState<
     "success" | "error" | null
   >(null);
+  const [localAgentPath, setLocalAgentPath] = useState("");
+  const [runtimeInfo, setRuntimeInfo] = useState<{
+    repo: string;
+    python: string;
+    source: string;
+    available: boolean;
+    configuredPath: string;
+  } | null>(null);
+  const [runtimeStatus, setRuntimeStatus] = useState<string | null>(null);
 
   // OpenClaw migration — initialize from localStorage cache
   const cachedClaw = getCachedOpenClaw();
@@ -113,13 +122,16 @@ function Settings({ profile }: { profile?: string }): React.JSX.Element {
 
   const loadConfig = useCallback(async (): Promise<void> => {
     // Load fast config first (cached in main process)
-    const [home, aVersion, conn] = await Promise.all([
+    const [home, aVersion, conn, runtime] = await Promise.all([
       window.hermesAPI.getHermesHome(profile),
       window.hermesAPI.getAppVersion(),
       window.hermesAPI.getConnectionConfig(),
+      window.hermesAPI.getHermesRuntimeInfo(),
     ]);
     setHermesHome(home);
     setAppVersion(aVersion);
+    setRuntimeInfo(runtime);
+    setLocalAgentPath(runtime.configuredPath || "");
     setConnMode(conn.mode);
     setConnRemoteUrl(conn.remoteUrl);
     setConnSavedRemoteUrl(conn.remoteUrl);
@@ -345,6 +357,17 @@ function Settings({ profile }: { profile?: string }): React.JSX.Element {
     });
   }
 
+  async function handleSaveLocalAgentPath(): Promise<void> {
+    const runtime = await window.hermesAPI.setLocalHermesAgentPath(
+      localAgentPath.trim(),
+    );
+    setRuntimeInfo(runtime);
+    setLocalAgentPath(runtime.configuredPath || "");
+    setRuntimeStatus(runtime.available ? "Local Hermes Agent path saved" : "Path saved, but Hermes Agent inventory was not detected");
+    refreshVersion();
+    setTimeout(() => setRuntimeStatus(null), 3000);
+  }
+
   async function handleUpdateHermes(): Promise<void> {
     setUpdating(true);
     setUpdateResult(null);
@@ -493,6 +516,58 @@ function Settings({ profile }: { profile?: string }): React.JSX.Element {
             >
               {dumpRunning ? t("settings.running") : t("settings.debugDump")}
             </button>
+          </div>
+          <div className="settings-field" style={{ marginTop: 18 }}>
+            <label className="settings-field-label">
+              Local Hermes Agent Path
+            </label>
+            <input
+              className="input"
+              type="text"
+              value={localAgentPath}
+              onChange={(e) => setLocalAgentPath(e.target.value)}
+              placeholder="Auto-detect from PATH, workspace, or ~/.hermes/hermes-agent"
+              onBlur={handleSaveLocalAgentPath}
+            />
+            <div className="settings-field-hint">
+              Desktop uses this Hermes Agent checkout as the single source for
+              provider plugins, model inventory, CLI fallback, and local
+              gateway startup. Leave it empty to auto-detect.
+            </div>
+            {runtimeInfo && (
+              <div className="settings-field-hint">
+                Active runtime:{" "}
+                <code style={{ fontFamily: "monospace" }}>
+                  {runtimeInfo.repo}
+                </code>{" "}
+                · {runtimeInfo.available ? "ready" : "not detected"} ·{" "}
+                {runtimeInfo.source}
+              </div>
+            )}
+            <div className="settings-hermes-actions" style={{ marginTop: 10 }}>
+              <button
+                className="btn btn-secondary"
+                onClick={() => {
+                  setLocalAgentPath("");
+                  void window.hermesAPI
+                    .setLocalHermesAgentPath("")
+                    .then((runtime) => {
+                      setRuntimeInfo(runtime);
+                      setRuntimeStatus("Auto-detect restored");
+                      refreshVersion();
+                      setTimeout(() => setRuntimeStatus(null), 3000);
+                    });
+                }}
+              >
+                Auto-detect
+              </button>
+              <button className="btn btn-primary" onClick={handleSaveLocalAgentPath}>
+                Save Runtime
+              </button>
+              {runtimeStatus && (
+                <span className="settings-saved">{runtimeStatus}</span>
+              )}
+            </div>
           </div>
           {updateResult && (
             <div

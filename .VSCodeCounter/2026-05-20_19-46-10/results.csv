@@ -1,0 +1,321 @@
+"filename", "language", "TypeScript", "HTML", "PostCSS", "JavaScript", "TypeScript JSX", "Markdown", "YAML", "JSON with Comments", "JSON", "XML", "Skill", "Python", "comment", "blank", "total"
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/.agents/skills/electron-pro/SKILL.md", "Skill", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 116, 0, 0, 37, 153
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/.agents/skills/hermes-agent/SKILL.md", "Skill", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1364, 0, 0, 402, 1766
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/.agents/skills/typescript-expert/SKILL.md", "Skill", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 348, 0, 0, 79, 427
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/.agents/skills/typescript-expert/references/tsconfig-strict.json", "JSON", 0, 0, 0, 0, 0, 0, 0, 0, 63, 0, 0, 0, 29, 0, 92
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/.agents/skills/typescript-expert/references/typescript-cheatsheet.md", "Markdown", 0, 0, 0, 0, 0, 299, 0, 0, 0, 0, 0, 0, 0, 85, 384
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/.agents/skills/typescript-expert/references/utility-types.ts", "TypeScript", 125, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 156, 55, 336
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/.agents/skills/typescript-expert/scripts/ts_diagnostic.py", "Python", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 149, 17, 38, 204
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/.claude/skills/electron-pro/SKILL.md", "Skill", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 116, 0, 0, 37, 153
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/.claude/skills/hermes-agent/SKILL.md", "Skill", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1364, 0, 0, 402, 1766
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/.claude/skills/typescript-expert/SKILL.md", "Skill", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 348, 0, 0, 79, 427
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/.claude/skills/typescript-expert/references/tsconfig-strict.json", "JSON", 0, 0, 0, 0, 0, 0, 0, 0, 63, 0, 0, 0, 29, 0, 92
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/.claude/skills/typescript-expert/references/typescript-cheatsheet.md", "Markdown", 0, 0, 0, 0, 0, 299, 0, 0, 0, 0, 0, 0, 0, 85, 384
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/.claude/skills/typescript-expert/references/utility-types.ts", "TypeScript", 125, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 156, 55, 336
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/.claude/skills/typescript-expert/scripts/ts_diagnostic.py", "Python", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 149, 17, 38, 204
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/.github/workflows/release.yml", "YAML", 0, 0, 0, 0, 0, 0, 284, 0, 0, 0, 0, 0, 0, 42, 326
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/CONTRIBUTING.md", "Markdown", 0, 0, 0, 0, 0, 68, 0, 0, 0, 0, 0, 0, 0, 36, 104
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/CONTRIBUTING.zh-CN.md", "Markdown", 0, 0, 0, 0, 0, 62, 0, 0, 0, 0, 0, 0, 0, 33, 95
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/README.md", "Markdown", 0, 0, 0, 0, 0, 203, 0, 0, 0, 0, 0, 0, 0, 70, 273
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/README.zh-CN.md", "Markdown", 0, 0, 0, 0, 0, 101, 0, 0, 0, 0, 0, 0, 0, 47, 148
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/build/afterPack.js", "JavaScript", 0, 0, 0, 31, 0, 0, 0, 0, 0, 0, 0, 0, 6, 10, 47
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/build/winget/Installer.template.yaml", "YAML", 0, 0, 0, 0, 0, 0, 14, 0, 0, 0, 0, 0, 2, 1, 17
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/build/winget/Locale.en-US.template.yaml", "YAML", 0, 0, 0, 0, 0, 0, 24, 0, 0, 0, 0, 0, 1, 1, 26
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/build/winget/Version.template.yaml", "YAML", 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 1, 1, 7
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/dev-app-update.yml", "YAML", 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 1, 5
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/docs/SSH-TUNNEL-VPS.md", "Markdown", 0, 0, 0, 0, 0, 235, 0, 0, 0, 0, 0, 0, 0, 71, 306
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/docs/superpowers/plans/2026-04-30-windows-winget-fedora-rpm-release.md", "Markdown", 0, 0, 0, 0, 0, 892, 0, 0, 0, 0, 0, 0, 0, 304, 1196
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/docs/superpowers/specs/2026-04-30-windows-winget-fedora-rpm-release-design.md", "Markdown", 0, 0, 0, 0, 0, 174, 0, 0, 0, 0, 0, 0, 0, 62, 236
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/electron-builder.yml", "YAML", 0, 0, 0, 0, 0, 0, 60, 0, 0, 0, 0, 0, 0, 1, 61
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/electron.vite.config.ts", "TypeScript", 31, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 33
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/eslint.config.mjs", "JavaScript", 0, 0, 0, 31, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 33
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/package-lock.json", "JSON", 0, 0, 0, 0, 0, 0, 0, 0, 13829, 0, 0, 0, 0, 1, 13830
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/package.json", "JSON", 0, 0, 0, 0, 0, 0, 0, 0, 69, 0, 0, 0, 0, 0, 69
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/scripts/generate-winget-manifests.mjs", "JavaScript", 0, 0, 0, 83, 0, 0, 0, 0, 0, 0, 0, 0, 11, 11, 105
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/skills-lock.json", "JSON", 0, 0, 0, 0, 0, 0, 0, 0, 25, 0, 0, 0, 0, 1, 26
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/main/askpass.ts", "TypeScript", 180, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21, 14, 215
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/main/attachment-staging.ts", "TypeScript", 50, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 27, 6, 83
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/main/claw3d.ts", "TypeScript", 739, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 44, 102, 885
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/main/config.ts", "TypeScript", 375, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20, 75, 470
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/main/cronjobs.ts", "TypeScript", 257, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 21, 286
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/main/default-models.ts", "TypeScript", 27, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 14, 7, 48
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/main/hermes.ts", "TypeScript", 819, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 82, 104, 1005
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/main/index.ts", "TypeScript", 1414, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 44, 1468
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/main/installer.ts", "TypeScript", 999, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 131, 98, 1228
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/main/kanban.ts", "TypeScript", 361, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 34, 396
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/main/locale.ts", "TypeScript", 33, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 41
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/main/memory.ts", "TypeScript", 176, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 28, 207
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/main/models.ts", "TypeScript", 154, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 14, 169
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/main/office-start.ts", "TypeScript", 36, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 43
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/main/process-options.ts", "TypeScript", 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 8
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/main/profiles.ts", "TypeScript", 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 23, 288
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/main/security.ts", "TypeScript", 66, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 78
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/main/session-cache.ts", "TypeScript", 207, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 11, 225
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/main/sessions.ts", "TypeScript", 246, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 13, 26, 285
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/main/skills.ts", "TypeScript", 236, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 23, 38, 297
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/main/soul.ts", "TypeScript", 31, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 38
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/main/sse-parser.ts", "TypeScript", 96, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21, 14, 131
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/main/ssh-options.ts", "TypeScript", 26, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 3, 33
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/main/ssh-remote.ts", "TypeScript", 1251, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 82, 128, 1461
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/main/ssh-tunnel.ts", "TypeScript", 194, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 27, 224
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/main/sudoCreds.ts", "TypeScript", 148, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 29, 16, 193
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/main/tools.ts", "TypeScript", 239, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 23, 32, 294
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/main/utils.ts", "TypeScript", 49, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 23, 13, 85
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/preload/askpass.ts", "TypeScript", 23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 28
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/preload/index.d.ts", "TypeScript", 587, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 29, 43, 659
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/preload/index.ts", "TypeScript", 709, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 34, 84, 827
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/index.html", "HTML", 0, 15, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 16
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/App.tsx", "TypeScript JSX", 0, 0, 0, 0, 156, 0, 0, 0, 0, 0, 0, 0, 19, 22, 197
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/assets/base.css", "PostCSS", 0, 0, 35, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 6, 44
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/assets/icons/index.tsx", "TypeScript JSX", 0, 0, 0, 0, 38, 0, 0, 0, 0, 0, 0, 0, 0, 2, 40
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/assets/logos/cerebras-color.svg", "XML", 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/assets/logos/claude-color.svg", "XML", 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/assets/logos/deepseek-color.svg", "XML", 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/assets/logos/dingtalk.svg", "XML", 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 1, 8
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/assets/logos/discord.svg", "XML", 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/assets/logos/email.svg", "XML", 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 1, 5
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/assets/logos/fireworks-color.svg", "XML", 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/assets/logos/gemini-color.svg", "XML", 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/assets/logos/grok.svg", "XML", 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/assets/logos/groq.svg", "XML", 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/assets/logos/home-assist.svg", "XML", 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 1, 5
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/assets/logos/huggingface.svg", "XML", 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/assets/logos/imessage.svg", "XML", 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 1, 5
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/assets/logos/lark.svg", "XML", 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 1, 5
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/assets/logos/matrix-dark.svg", "XML", 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/assets/logos/mattermost-dark.svg", "XML", 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/assets/logos/meta-color.svg", "XML", 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/assets/logos/minimax-color.svg", "XML", 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/assets/logos/mistral-color.svg", "XML", 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/assets/logos/moonshot.svg", "XML", 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/assets/logos/nousresearch.svg", "XML", 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/assets/logos/nvidia-color.svg", "XML", 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/assets/logos/openai.svg", "XML", 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/assets/logos/opencode.svg", "XML", 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/assets/logos/openrouter.svg", "XML", 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/assets/logos/perplexity-color.svg", "XML", 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/assets/logos/signal.svg", "XML", 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 1, 8
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/assets/logos/slack.svg", "XML", 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/assets/logos/sms.svg", "XML", 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 1, 5
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/assets/logos/telegram.svg", "XML", 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 1, 5
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/assets/logos/together-color.svg", "XML", 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/assets/logos/webhook.svg", "XML", 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 1, 5
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/assets/logos/wechat.svg", "XML", 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 1, 6
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/assets/logos/wecom.svg", "XML", 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 1, 5
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/assets/logos/whatsapp-icon.svg", "XML", 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/assets/logos/zai.svg", "XML", 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/assets/main.css", "PostCSS", 0, 0, 4649, 0, 0, 0, 0, 0, 0, 0, 0, 0, 119, 726, 5494
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/components/AgentMarkdown.tsx", "TypeScript JSX", 0, 0, 0, 0, 159, 0, 0, 0, 0, 0, 0, 0, 5, 11, 175
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/components/AttachmentChip.tsx", "TypeScript JSX", 0, 0, 0, 0, 51, 0, 0, 0, 0, 0, 0, 0, 2, 5, 58
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/components/ErrorBoundary.tsx", "TypeScript JSX", 0, 0, 0, 0, 46, 0, 0, 0, 0, 0, 0, 0, 0, 10, 56
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/components/I18nContext.ts", "TypeScript", 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 10
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/components/I18nProvider.test.tsx", "TypeScript JSX", 0, 0, 0, 0, 95, 0, 0, 0, 0, 0, 0, 0, 1, 19, 115
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/components/I18nProvider.tsx", "TypeScript JSX", 0, 0, 0, 0, 85, 0, 0, 0, 0, 0, 0, 0, 4, 15, 104
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/components/RemoteNotice.tsx", "TypeScript JSX", 0, 0, 0, 0, 14, 0, 0, 0, 0, 0, 0, 0, 0, 3, 17
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/components/ThemeProvider.tsx", "TypeScript JSX", 0, 0, 0, 0, 63, 0, 0, 0, 0, 0, 0, 0, 3, 14, 80
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/components/VerifyWarningBanner.tsx", "TypeScript JSX", 0, 0, 0, 0, 33, 0, 0, 0, 0, 0, 0, 0, 6, 4, 43
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/components/Versions.tsx", "TypeScript JSX", 0, 0, 0, 0, 12, 0, 0, 0, 0, 0, 0, 0, 0, 4, 16
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/components/common/BrandLogo.tsx", "TypeScript JSX", 0, 0, 0, 0, 196, 0, 0, 0, 0, 0, 0, 0, 0, 10, 206
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/components/common/HermesLogo.tsx", "TypeScript JSX", 0, 0, 0, 0, 13, 0, 0, 0, 0, 0, 0, 0, 0, 3, 16
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/components/useI18n.ts", "TypeScript", 19, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 23
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/constants.ts", "TypeScript", 768, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 23, 798
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/env.d.ts", "TypeScript", 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/main.tsx", "TypeScript JSX", 0, 0, 0, 0, 12, 0, 0, 0, 0, 0, 0, 0, 0, 3, 15
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/screens/Agents/Agents.tsx", "TypeScript JSX", 0, 0, 0, 0, 254, 0, 0, 0, 0, 0, 0, 0, 0, 16, 270
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/screens/Chat/Chat.tsx", "TypeScript JSX", 0, 0, 0, 0, 223, 0, 0, 0, 0, 0, 0, 0, 7, 23, 253
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/screens/Chat/ChatEmptyState.tsx", "TypeScript JSX", 0, 0, 0, 0, 70, 0, 0, 0, 0, 0, 0, 0, 0, 6, 76
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/screens/Chat/ChatHeader.tsx", "TypeScript JSX", 0, 0, 0, 0, 86, 0, 0, 0, 0, 0, 0, 0, 0, 6, 92
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/screens/Chat/ChatInput.tsx", "TypeScript JSX", 0, 0, 0, 0, 406, 0, 0, 0, 0, 0, 0, 0, 11, 30, 447
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/screens/Chat/MessageList.tsx", "TypeScript JSX", 0, 0, 0, 0, 66, 0, 0, 0, 0, 0, 0, 0, 0, 8, 74
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/screens/Chat/MessageRow.tsx", "TypeScript JSX", 0, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 0, 6, 106
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/screens/Chat/ModelPicker.tsx", "TypeScript JSX", 0, 0, 0, 0, 103, 0, 0, 0, 0, 0, 0, 0, 0, 10, 113
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/screens/Chat/attachmentUtils.test.ts", "TypeScript", 185, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 19, 216
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/screens/Chat/attachmentUtils.ts", "TypeScript", 181, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 28, 21, 230
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/screens/Chat/hooks/useChatActions.ts", "TypeScript", 119, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 15, 141
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/screens/Chat/hooks/useChatIPC.ts", "TypeScript", 76, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 8, 91
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/screens/Chat/hooks/useChatScroll.ts", "TypeScript", 40, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 6, 55
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/screens/Chat/hooks/useFastMode.ts", "TypeScript", 32, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 8, 41
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/screens/Chat/hooks/useInputHistory.ts", "TypeScript", 49, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 9, 70
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/screens/Chat/hooks/useLocalCommands.ts", "TypeScript", 181, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 19, 207
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/screens/Chat/hooks/useModelConfig.ts", "TypeScript", 85, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 9, 97
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/screens/Chat/keyboard.test.ts", "TypeScript", 27, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 31
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/screens/Chat/keyboard.ts", "TypeScript", 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 11
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/screens/Chat/slashCommands.ts", "TypeScript", 130, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 2, 137
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/screens/Chat/types.ts", "TypeScript", 24, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 29
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/screens/Gateway/Gateway.tsx", "TypeScript JSX", 0, 0, 0, 0, 229, 0, 0, 0, 0, 0, 0, 0, 4, 18, 251
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/screens/Install/Install.tsx", "TypeScript JSX", 0, 0, 0, 0, 152, 0, 0, 0, 0, 0, 0, 0, 1, 18, 171
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/screens/Kanban/Kanban.tsx", "TypeScript JSX", 0, 0, 0, 0, 947, 0, 0, 0, 0, 0, 0, 0, 6, 44, 997
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/screens/Layout/Layout.tsx", "TypeScript JSX", 0, 0, 0, 0, 382, 0, 0, 0, 0, 0, 0, 0, 7, 33, 422
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/screens/Memory/Memory.tsx", "TypeScript JSX", 0, 0, 0, 0, 572, 0, 0, 0, 0, 0, 0, 0, 9, 31, 612
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/screens/Models/Models.tsx", "TypeScript JSX", 0, 0, 0, 0, 371, 0, 0, 0, 0, 0, 0, 0, 10, 31, 412
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/screens/Models/detect-provider.ts", "TypeScript", 35, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 20, 7, 62
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/screens/Office/Office.tsx", "TypeScript JSX", 0, 0, 0, 0, 459, 0, 0, 0, 0, 0, 0, 0, 15, 30, 504
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/screens/Providers/Providers.tsx", "TypeScript JSX", 0, 0, 0, 0, 402, 0, 0, 0, 0, 0, 0, 0, 29, 29, 460
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/screens/Schedules/Schedules.tsx", "TypeScript JSX", 0, 0, 0, 0, 595, 0, 0, 0, 0, 0, 0, 0, 5, 35, 635
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/screens/Sessions/Sessions.tsx", "TypeScript JSX", 0, 0, 0, 0, 301, 0, 0, 0, 0, 0, 0, 0, 8, 25, 334
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/screens/Settings/Settings.tsx", "TypeScript JSX", 0, 0, 0, 0, 1010, 0, 0, 0, 0, 0, 0, 0, 17, 52, 1079
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/screens/Setup/Setup.tsx", "TypeScript JSX", 0, 0, 0, 0, 253, 0, 0, 0, 0, 0, 0, 0, 0, 22, 275
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/screens/Skills/Skills.tsx", "TypeScript JSX", 0, 0, 0, 0, 330, 0, 0, 0, 0, 0, 0, 0, 7, 26, 363
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/screens/Soul/Soul.tsx", "TypeScript JSX", 0, 0, 0, 0, 113, 0, 0, 0, 0, 0, 0, 0, 0, 14, 127
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/screens/SplashScreen/SplashScreen.tsx", "TypeScript JSX", 0, 0, 0, 0, 18, 0, 0, 0, 0, 0, 0, 0, 0, 5, 23
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/screens/Tools/Tools.tsx", "TypeScript JSX", 0, 0, 0, 0, 372, 0, 0, 0, 0, 0, 0, 0, 1, 15, 388
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/screens/Welcome/Welcome.tsx", "TypeScript JSX", 0, 0, 0, 0, 396, 0, 0, 0, 0, 0, 0, 0, 2, 29, 427
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/renderer/src/test/setup.ts", "TypeScript", 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 8
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/askpass.ts", "TypeScript", 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/attachments.ts", "TypeScript", 100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 17, 10, 127
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/config.ts", "TypeScript", 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 7
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/index.test.ts", "TypeScript", 29, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 37
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/index.ts", "TypeScript", 318, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 13, 331
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/en/agents.ts", "TypeScript", 23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 24
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/en/chat.ts", "TypeScript", 70, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 71
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/en/common.ts", "TypeScript", 49, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 50
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/en/constants.ts", "TypeScript", 203, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 1, 213
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/en/errors.ts", "TypeScript", 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 9
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/en/gateway.ts", "TypeScript", 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 11
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/en/install.ts", "TypeScript", 15, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 16
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/en/memory.ts", "TypeScript", 53, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 54
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/en/models.ts", "TypeScript", 27, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 28
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/en/navigation.ts", "TypeScript", 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 17
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/en/office.ts", "TypeScript", 26, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 27
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/en/providers.ts", "TypeScript", 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 5
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/en/schedules.ts", "TypeScript", 56, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 57
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/en/sessions.ts", "TypeScript", 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 17
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/en/settings.ts", "TypeScript", 97, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 98
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/en/setup.ts", "TypeScript", 47, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 48
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/en/skills.ts", "TypeScript", 24, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 25
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/en/soul.ts", "TypeScript", 11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 12
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/en/tools.ts", "TypeScript", 67, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 68
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/en/welcome.ts", "TypeScript", 23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 24
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/es/agents.ts", "TypeScript", 23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 24
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/es/chat.ts", "TypeScript", 70, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 71
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/es/common.ts", "TypeScript", 49, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 50
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/es/constants.ts", "TypeScript", 203, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 1, 213
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/es/errors.ts", "TypeScript", 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 9
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/es/gateway.ts", "TypeScript", 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 11
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/es/install.ts", "TypeScript", 15, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 16
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/es/memory.ts", "TypeScript", 53, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 54
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/es/models.ts", "TypeScript", 27, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 28
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/es/navigation.ts", "TypeScript", 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 17
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/es/office.ts", "TypeScript", 26, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 27
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/es/providers.ts", "TypeScript", 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 5
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/es/schedules.ts", "TypeScript", 56, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 57
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/es/sessions.ts", "TypeScript", 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 17
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/es/settings.ts", "TypeScript", 99, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 100
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/es/setup.ts", "TypeScript", 47, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 48
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/es/skills.ts", "TypeScript", 24, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 25
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/es/soul.ts", "TypeScript", 11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 12
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/es/tools.ts", "TypeScript", 67, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 68
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/es/welcome.ts", "TypeScript", 23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 24
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/id/agents.ts", "TypeScript", 23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 24
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/id/chat.ts", "TypeScript", 73, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 74
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/id/common.ts", "TypeScript", 49, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 50
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/id/constants.ts", "TypeScript", 203, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 1, 213
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/id/errors.ts", "TypeScript", 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 9
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/id/gateway.ts", "TypeScript", 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 11
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/id/install.ts", "TypeScript", 15, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 16
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/id/memory.ts", "TypeScript", 65, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 66
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/id/models.ts", "TypeScript", 27, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 28
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/id/navigation.ts", "TypeScript", 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 17
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/id/office.ts", "TypeScript", 30, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 31
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/id/providers.ts", "TypeScript", 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 5
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/id/schedules.ts", "TypeScript", 57, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 58
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/id/sessions.ts", "TypeScript", 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 17
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/id/settings.ts", "TypeScript", 98, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 99
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/id/setup.ts", "TypeScript", 52, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 53
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/id/skills.ts", "TypeScript", 25, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 26
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/id/soul.ts", "TypeScript", 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 11
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/id/tools.ts", "TypeScript", 72, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 73
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/id/welcome.ts", "TypeScript", 24, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 25
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/ja/agents.ts", "TypeScript", 23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 24
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/ja/chat.ts", "TypeScript", 70, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 71
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/ja/common.ts", "TypeScript", 48, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 49
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/ja/constants.ts", "TypeScript", 203, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 1, 213
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/ja/errors.ts", "TypeScript", 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 9
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/ja/gateway.ts", "TypeScript", 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 11
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/ja/install.ts", "TypeScript", 15, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 16
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/ja/memory.ts", "TypeScript", 53, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 54
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/ja/models.ts", "TypeScript", 27, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 28
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/ja/navigation.ts", "TypeScript", 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 17
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/ja/office.ts", "TypeScript", 26, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 27
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/ja/providers.ts", "TypeScript", 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 5
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/ja/schedules.ts", "TypeScript", 56, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 57
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/ja/sessions.ts", "TypeScript", 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 17
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/ja/settings.ts", "TypeScript", 96, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 97
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/ja/setup.ts", "TypeScript", 47, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 48
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/ja/skills.ts", "TypeScript", 24, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 25
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/ja/soul.ts", "TypeScript", 11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 12
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/ja/tools.ts", "TypeScript", 67, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 68
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/ja/welcome.ts", "TypeScript", 22, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 23
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/pt-BR/agents.ts", "TypeScript", 23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 24
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/pt-BR/chat.ts", "TypeScript", 70, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 71
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/pt-BR/common.ts", "TypeScript", 49, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 50
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/pt-BR/constants.ts", "TypeScript", 203, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 1, 213
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/pt-BR/errors.ts", "TypeScript", 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 9
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/pt-BR/gateway.ts", "TypeScript", 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 11
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/pt-BR/install.ts", "TypeScript", 15, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 16
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/pt-BR/memory.ts", "TypeScript", 53, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 54
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/pt-BR/models.ts", "TypeScript", 27, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 28
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/pt-BR/navigation.ts", "TypeScript", 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 17
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/pt-BR/office.ts", "TypeScript", 26, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 27
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/pt-BR/providers.ts", "TypeScript", 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 5
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/pt-BR/schedules.ts", "TypeScript", 56, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 57
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/pt-BR/sessions.ts", "TypeScript", 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 17
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/pt-BR/settings.ts", "TypeScript", 99, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 100
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/pt-BR/setup.ts", "TypeScript", 47, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 48
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/pt-BR/skills.ts", "TypeScript", 24, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 25
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/pt-BR/soul.ts", "TypeScript", 11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 12
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/pt-BR/tools.ts", "TypeScript", 67, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 68
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/pt-BR/welcome.ts", "TypeScript", 23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 24
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/zh-CN/agents.ts", "TypeScript", 22, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 23
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/zh-CN/chat.ts", "TypeScript", 69, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 70
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/zh-CN/common.ts", "TypeScript", 49, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 50
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/zh-CN/constants.ts", "TypeScript", 203, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 1, 213
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/zh-CN/errors.ts", "TypeScript", 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 8
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/zh-CN/gateway.ts", "TypeScript", 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 10
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/zh-CN/install.ts", "TypeScript", 14, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 15
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/zh-CN/memory.ts", "TypeScript", 51, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 52
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/zh-CN/models.ts", "TypeScript", 26, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 27
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/zh-CN/navigation.ts", "TypeScript", 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 17
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/zh-CN/office.ts", "TypeScript", 26, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 27
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/zh-CN/providers.ts", "TypeScript", 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 5
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/zh-CN/schedules.ts", "TypeScript", 55, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 56
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/zh-CN/sessions.ts", "TypeScript", 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 17
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/zh-CN/settings.ts", "TypeScript", 93, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 94
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/zh-CN/setup.ts", "TypeScript", 47, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 48
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/zh-CN/skills.ts", "TypeScript", 23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 24
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/zh-CN/soul.ts", "TypeScript", 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 10
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/zh-CN/tools.ts", "TypeScript", 28, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 29
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/locales/zh-CN/welcome.ts", "TypeScript", 22, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 23
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/src/shared/i18n/types.ts", "TypeScript", 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 6
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/tests/askpass-security.test.ts", "TypeScript", 86, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 95
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/tests/buildUserContent.test.ts", "TypeScript", 235, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 30, 277
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/tests/claw3d-command-resolution.test.ts", "TypeScript", 108, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 13, 121
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/tests/connection-config-security.test.ts", "TypeScript", 113, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 18, 131
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/tests/constants.test.ts", "TypeScript", 181, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 29, 215
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/tests/detect-provider.test.ts", "TypeScript", 48, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 9, 61
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/tests/electron-security.test.ts", "TypeScript", 180, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 26, 206
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/tests/env-validation.test.ts", "TypeScript", 61, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 15, 76
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/tests/hermes-api.test.ts", "TypeScript", 145, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 30, 181
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/tests/install-gate-providers.test.ts", "TypeScript", 62, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 18, 10, 90
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/tests/installer-platform.test.ts", "TypeScript", 26, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 32
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/tests/installer-utils.test.ts", "TypeScript", 225, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 15, 42, 282
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/tests/ipc-handlers.test.ts", "TypeScript", 94, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 16, 118
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/tests/locale-persistence.test.ts", "TypeScript", 27, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 36
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/tests/office-start.test.ts", "TypeScript", 93, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 14, 107
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/tests/preload-api-surface.test.ts", "TypeScript", 163, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 28, 22, 213
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/tests/process-options.test.ts", "TypeScript", 22, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 29
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/tests/profile-validation.test.ts", "TypeScript", 58, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 7, 67
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/tests/profiles.test.ts", "TypeScript", 113, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 23, 144
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/tests/remote-history.test.ts", "TypeScript", 63, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 30, 31, 124
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/tests/session-cache-sync.test.ts", "TypeScript", 367, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 38, 50, 455
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/tests/sessions-decode-content.test.ts", "TypeScript", 109, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 16, 131
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/tests/sse-parser.test.ts", "TypeScript", 218, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 27, 249
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/tests/ssh-options.test.ts", "TypeScript", 38, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 6, 46
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/tests/ssh-remote-paths.test.ts", "TypeScript", 129, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 17, 23, 169
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/tests/ssh-remote.test.ts", "TypeScript", 23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 26
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/tests/winget-generator.test.ts", "TypeScript", 161, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 18, 181
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/tsconfig.json", "JSON with Comments", 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 1, 5
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/tsconfig.node.json", "JSON", 0, 0, 0, 0, 0, 0, 0, 0, 13, 0, 0, 0, 0, 1, 14
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/tsconfig.web.json", "JSON", 0, 0, 0, 0, 0, 0, 0, 0, 19, 0, 0, 0, 0, 1, 20
+"/Users/changzechuan/AIProjects/AgentProjects/HermesProjects/hermes-desktop/vitest.config.ts", "TypeScript", 17, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 19
+"Total", "-", 20912, 15, 4684, 145, 9183, 2333, 391, 4, 14081, 76, 3656, 298, 1784, 5403, 62965

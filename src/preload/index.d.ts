@@ -1,5 +1,18 @@
 import type { AppLocale } from "../shared/i18n/types";
 import type { Attachment } from "../shared/attachments";
+import type {
+  CloudBackupCadence,
+  CloudBackupResource,
+  CloudBackupRunResult,
+  CloudBackupStatus,
+  SoulState,
+  TeamBreakerAction,
+  TeamBreakerStatus,
+  TeamCommandResult,
+  TeamContextInput,
+  TeamLoginInput,
+  TeamStatus,
+} from "../shared/team-bridge";
 
 interface ElectronAPI {
   process: {
@@ -310,6 +323,46 @@ interface HermesAPI {
   readSoul: (profile?: string) => Promise<string>;
   writeSoul: (content: string, profile?: string) => Promise<boolean>;
   resetSoul: (profile?: string) => Promise<string>;
+  getTeamStatus: (profile?: string) => Promise<TeamStatus>;
+  connectTeamCloud: (
+    url: string,
+    profile?: string,
+  ) => Promise<TeamCommandResult>;
+  loginTeamCloud: (
+    input: TeamLoginInput,
+    profile?: string,
+  ) => Promise<TeamCommandResult>;
+  useTeamContext: (
+    input: TeamContextInput,
+    profile?: string,
+  ) => Promise<TeamCommandResult>;
+  disableTeamCloud: (profile?: string) => Promise<TeamCommandResult>;
+  logoutTeamCloud: (profile?: string) => Promise<TeamCommandResult>;
+  setTeamToken: (
+    token: string,
+    profile?: string,
+  ) => Promise<TeamCommandResult>;
+  getTeamBreaker: (profile?: string) => Promise<TeamBreakerStatus>;
+  setTeamBreaker: (
+    action: TeamBreakerAction,
+    profile?: string,
+  ) => Promise<TeamBreakerStatus>;
+  getSoulState: (profile?: string) => Promise<SoulState>;
+  writeLocalSoul: (content: string, profile?: string) => Promise<SoulState>;
+  recomputeSoul: (profile?: string) => Promise<SoulState>;
+  getCloudBackupStatus: (
+    resource: CloudBackupResource,
+    profile?: string,
+  ) => Promise<CloudBackupStatus>;
+  runCloudBackup: (
+    resource: CloudBackupResource,
+    profile?: string,
+  ) => Promise<CloudBackupRunResult>;
+  scheduleCloudBackup: (
+    resource: CloudBackupResource,
+    cadence: CloudBackupCadence,
+    profile?: string,
+  ) => Promise<Record<string, unknown>>;
 
   // Tools
   getToolsets: (
@@ -401,13 +454,17 @@ interface HermesAPI {
   ) => Promise<boolean>;
 
   // Models
-  listModels: () => Promise<
+  listModels: (profile?: string) => Promise<
     Array<{
       id: string;
       name: string;
       provider: string;
       model: string;
       baseUrl: string;
+      authenticated?: boolean;
+      source?: string;
+      userDefined?: boolean;
+      warning?: string;
       createdAt: number;
     }>
   >;
@@ -416,6 +473,7 @@ interface HermesAPI {
     provider: string,
     model: string,
     baseUrl: string,
+    profile?: string,
   ) => Promise<{
     id: string;
     name: string;
@@ -424,8 +482,29 @@ interface HermesAPI {
     baseUrl: string;
     createdAt: number;
   }>;
-  removeModel: (id: string) => Promise<boolean>;
-  updateModel: (id: string, fields: Record<string, string>) => Promise<boolean>;
+  removeModel: (id: string, profile?: string) => Promise<boolean>;
+  updateModel: (
+    id: string,
+    fields: Record<string, string>,
+    profile?: string,
+  ) => Promise<boolean>;
+  getLocalHermesAgentPath: () => Promise<string>;
+  setLocalHermesAgentPath: (path: string) => Promise<{
+    repo: string;
+    python: string;
+    script: string;
+    source: string;
+    available: boolean;
+    configuredPath: string;
+  }>;
+  getHermesRuntimeInfo: () => Promise<{
+    repo: string;
+    python: string;
+    script: string;
+    source: string;
+    available: boolean;
+    configuredPath: string;
+  }>;
 
   // Claw3D
   claw3dStatus: () => Promise<{

@@ -8,4 +8,9 @@ export default {
     "Reset to the default persona? Your current content will be lost.",
   placeholder: "Write your agent's persona instructions here...",
   hint: "This file is loaded fresh for every conversation. Use it to define your agent's personality, communication style, and any standing instructions.",
+  teamParentTitle: "Team Parent Persona",
+  localTitle: "Local Persona",
+  effectiveTitle: "Effective Persona",
+  readonly: "Readonly",
+  editable: "Editable",
 } as const;
